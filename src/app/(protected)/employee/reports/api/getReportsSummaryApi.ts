@@ -6,6 +6,9 @@ export async function getReportsSummaryApi(month: number, year: number): Promise
         return mockReportsSummary;
     }
 
+    // Known limitation: the backend is reported to read employeeId from the GET
+    // body, but the same-origin BFF does not forward bodies on GET requests.
+    // No employeeId is sent here; this requires a backend-side fix.
     const response = await fetch(`/api/employee/reports/summary?month=${month}&year=${year}`, {
         method: "GET",
         credentials: "include",

@@ -35,6 +35,8 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
 
   const [selectedYear, setSelectedYear] = useState(today.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(today.getMonth());
+  const [summaryYear, setSummaryYear] = useState(selectedYear);
+  const [summaryMonth, setSummaryMonth] = useState(selectedMonth);
   const [selectedModule, setSelectedModule] = useState<ModuleKey>("ATTENDANCE");
 
   const [attendanceCutoff, setAttendanceCutoff] = useState("15");
@@ -43,7 +45,7 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
   const [previewPayload, setPreviewPayload] =
     useState<GenerateReportPayload | null>(null);
 
-  const summaryQuery = useReportsSummary(selectedMonth + 1, selectedYear);
+  const summaryQuery = useReportsSummary(summaryMonth + 1, summaryYear);
   const previewMutation = useReportPreview();
 
   const selectedMonthLabel = useMemo(
@@ -135,7 +137,15 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
 
   return (
     <div className="space-y-4 md:space-y-6 lg:space-y-8">
-      <ReportsCards data={summaryQuery.data} />
+      <ReportsCards
+        data={summaryQuery.data}
+        isLoading={summaryQuery.isFetching}
+        hasError={summaryQuery.isError}
+        summaryYear={summaryYear}
+        summaryMonth={summaryMonth}
+        onSummaryYearChange={setSummaryYear}
+        onSummaryMonthChange={setSummaryMonth}
+      />
 
       {/* My Reports */}
       <Card className="space-y-5 p-5 md:p-6">
