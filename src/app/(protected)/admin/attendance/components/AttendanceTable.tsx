@@ -3,12 +3,14 @@
 import { PaginationSimple } from "@/components/shared/Pagination";
 import { Table, TableBody, TableHead, TableHeader, TableRow, TableCell } from "@/components/ui/table";
 import { EmployeeAttendance, EmployeesAttendanceResponse } from "../types/attendance-types";
-import { AttendanceLogsSkeletonRows } from "@/components/skeletons/AttendanceLogsSkeleton";
+import { AttendanceTableSkeletonRows } from "./AttendanceTableSkeletonRows";
 import { formatTime } from "@/lib/util/date-format";
 import Actions from "./Actions";
 import { ViewDialog } from "@/features/dashboard/components/employee/components/ViewDialog";
 import { Button } from "@/components/ui/button";
+import { LoaderCircleIcon } from "lucide-react";
 import { useState } from "react";
+import { cn } from "@/lib/util/utils";
 import { AttendanceType, } from "@/app/(protected)/employee/attendance/submit-attendance/types/attendanceType";
 import {statusStyles, formatStatusText, overtimeStatusStyle, formatOvertimeText} from "@/app/(protected)/admin/attendance/types/status-format"
 import AvatarInitials from "@/lib/components/AvatarInitials";
@@ -18,18 +20,21 @@ import ViewChangesDialog from "./ViewChangesDialog";
 type Props = {
     data?: EmployeesAttendanceResponse
     isLoading?: boolean;
+    isFetching?: boolean;
     error?: Error | null
     page: number
     setPage: (page: number)=> void
     searchTerm?: string
+    dateLabel?: string
 }
 
-export default function AttendanceTable({data, isLoading, error, page, setPage, searchTerm = ""} : Props) {
+export default function AttendanceTable({data, isLoading, isFetching, error, page, setPage, searchTerm = "", dateLabel} : Props) {
     const [ attendanceType, setAttendanceType ] = useState<AttendanceType>();
     const [ isViewDialogOpen, setViewDialogOpen ] = useState(false);
     const [selectedLog, setSelectedLog] = useState<EmployeeAttendance | null>(null);
     const [viewChanges, setViewChanges] = useState(false);
 
+    const isBusy = Boolean(isLoading || isFetching);
     const logs = data?.logs ?? [];
     const normalizedSearch = searchTerm.trim().toLowerCase();
 
@@ -65,7 +70,30 @@ export default function AttendanceTable({data, isLoading, error, page, setPage, 
 
     return (
         <div className="space-y-4">
-            <div className="flex-1 overflow-x-auto rounded-lg border border-border/70 bg-card">
+            <div className="flex min-h-4 items-center gap-2 text-xs text-muted-foreground">
+                {dateLabel && <span>{dateLabel}</span>}
+                {/* Separate from the date; keep the live region mounted while idle. */}
+                <span
+                    role="status"
+                    aria-live="polite"
+                    className={cn(
+                        "inline-flex items-center gap-1.5",
+                        !isBusy && "opacity-0",
+                    )}
+                >
+                    {isBusy && (
+                        <>
+                            <LoaderCircleIcon className="size-3.5 animate-spin" aria-hidden="true" />
+                            {isLoading ? "Loading…" : "Updating…"}
+                        </>
+                    )}
+                </span>
+            </div>
+
+            <div
+                className="flex-1 overflow-x-auto rounded-lg border border-border/70 bg-card"
+                aria-busy={isBusy}
+            >
                 <Table>
                     <TableHeader className="bg-muted/60">
                         <TableRow>
@@ -80,13 +108,13 @@ export default function AttendanceTable({data, isLoading, error, page, setPage, 
                             
                     <TableBody>
                         {isLoading && (
-                            <AttendanceLogsSkeletonRows />
+                            <AttendanceTableSkeletonRows />
                         )}
 
                         {error && (
                             <TableRow>
                                 <TableCell colSpan={6} className="text-center py-8 text-red-400">
-                                    Failed to load accounts.
+                                    Failed to load attendance records.
                                 </TableCell>
                             </TableRow>
                         )}
@@ -133,14 +161,16 @@ export default function AttendanceTable({data, isLoading, error, page, setPage, 
 
                                     <TableCell>
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${statusStyles[log.status]}`}>
-                                                {formatStatusText[log.status]}
-                                            </span>
+                                            {log.status && formatStatusText[log.status] && (
+                                                <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${statusStyles[log.status]}`}>
+                                                    {formatStatusText[log.status]}
+                                                </span>
+                                            )}
 
-                                            {log.overtimeStatus && (
-                                            <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${overtimeStatusStyle[log.overtimeStatus]}`}>
-                                                {formatOvertimeText[log.overtimeStatus]}
-                                            </span>
+                                            {log.overtimeStatus && formatOvertimeText[log.overtimeStatus] && (
+                                                <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${overtimeStatusStyle[log.overtimeStatus]}`}>
+                                                    {formatOvertimeText[log.overtimeStatus]}
+                                                </span>
                                             )}
                                         </div>
                                     </TableCell>
@@ -163,12 +193,14 @@ export default function AttendanceTable({data, isLoading, error, page, setPage, 
                     </Table> 
             </div>
 
-            <PaginationSimple 
-                page={page} 
+            <PaginationSimple
+                page={page}
                 total={data?.meta?.total ?? 0}
-                limit={data?.meta?.limit ?? 5}
+                limit={data?.meta?.limit ?? 10}
                 onPageChange={setPage}
-            />  
+                isFetching={isFetching}
+                disabled={isFetching}
+            />
             <ViewDialog open={isViewDialogOpen} setOpen={setViewDialogOpen} 
                 attendanceType={attendanceType} 
                 timeInLocation={selectedLog?.timeIn?.location}
