@@ -12,12 +12,28 @@ const currencyFormatter = new Intl.NumberFormat("en-PH", {
     minimumFractionDigits: 2,
 });
 
-function formatValue(value: string | number | null, label: string) {
+function formatValue(value: string | number | null | undefined, label: string) {
     if (typeof value === "number" && (label === "Amount" || label.includes("Cash Advance") || label.includes("Reimbursement"))) {
         return currencyFormatter.format(value);
     }
 
+    if (label === "Overtime Hours" && (value === null || value === undefined)) {
+        return 0;
+    }
+
     return value ?? "-";
+}
+
+function getCellValue(row: Record<string, string | number | null>, column: string) {
+    if (column in row) {
+        return row[column];
+    }
+
+    const matchingKey = Object.keys(row).find(
+        (key) => key.toLowerCase() === column.toLowerCase(),
+    );
+
+    return matchingKey ? row[matchingKey] : null;
 }
 
 export default function ReportPreviewTable({ preview }: ReportPreviewTableProps) {
@@ -66,7 +82,7 @@ export default function ReportPreviewTable({ preview }: ReportPreviewTableProps)
                                     key={`${rowIndex}-${column}`}
                                     className="whitespace-nowrap px-4 py-3 text-sm"
                                 >
-                                    {formatValue(row[column], column)}
+                                    {formatValue(getCellValue(row, column), column)}
                                 </TableCell>
                             ))}
                         </TableRow>

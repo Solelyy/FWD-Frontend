@@ -1,8 +1,10 @@
 import { ReportsSummary } from "../types/reports";
 
 export const mockReportsSummary: ReportsSummary = {
+  success: true,
+  message: "Mock reports summary.",
   attendanceRate: 95,
-  leaveUsed: 2,
+  leaveDays: 2,
   totalCashAdvance: 5000,
-  totalReimbursed: 6800,
+  totalReimbursement: 6800,
 };

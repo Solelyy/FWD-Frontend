@@ -23,7 +23,7 @@ export default function ReportsCards({ data }: LeaveCardsProps) {
     },
     {
       title: "Leave Used",
-      value: data?.leaveUsed,
+      value: data?.leaveDays,
       desc: "Leave used within the month",
       icon: <Calendar1 />,
     },
@@ -36,7 +36,7 @@ export default function ReportsCards({ data }: LeaveCardsProps) {
     },
     {
       title: "Total Reimbursed",
-      value: data?.totalReimbursed,
+      value: data?.totalReimbursement,
       desc: "Total reimbursement for the month",
       showDec: true,
       icon: <Wallet />,

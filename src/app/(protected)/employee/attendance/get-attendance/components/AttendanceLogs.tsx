@@ -34,7 +34,7 @@ export default function AttendanceLogs() {
     }, [year, month])
     return (
         <div className="flex flex-col space-y-4 md:space-y-6 lg:space-y-8">
-        <AttendanceCards data={summary} />
+        <AttendanceCards data={summary} isLoading={isSummaryLoading} />
         <Card className="p-4 md:p-6 h-140">
             <div className="flex flex-row justify-between w-full gap-2 mb-4">
                 <div className="flex flex-row gap-2 items-center">
