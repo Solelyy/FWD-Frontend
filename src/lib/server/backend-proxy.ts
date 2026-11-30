@@ -11,7 +11,8 @@ const ALLOWED_PATH_PREFIXES = [
   "/employee/",
   "/admin/",
   "/superadmin/",
-  "/users/",
+  "/user/",
+  "/users",
 ] as const;
 
 // Hop-by-hop headers must not be passed between the browser and the backend.
@@ -62,7 +63,11 @@ function getAllowedFrontendOrigins(request: NextRequest): string[] {
     const origin = request.nextUrl.origin;
     try {
       const hostname = new URL(origin).hostname;
-      if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]") {
+      if (
+        hostname === "localhost" ||
+        hostname === "127.0.0.1" ||
+        hostname === "[::1]"
+      ) {
         return [origin];
       }
     } catch {
@@ -111,7 +116,9 @@ function errorResponse(status: number, message: string): NextResponse {
  * Returns null for absolute URLs, protocol-relative URLs, traversal attempts,
  * malformed segments and unsupported API prefixes.
  */
-export function resolveBackendPath(segments: string[] | undefined): string | null {
+export function resolveBackendPath(
+  segments: string[] | undefined,
+): string | null {
   if (!segments || segments.length === 0) return null;
 
   for (const segment of segments) {
@@ -222,7 +229,9 @@ export async function forwardToBackend(
   }
 
   // Explicit routes use fixed paths, but validate them against the same allowlist.
-  if (resolveBackendPath(options.path.split("/").filter(Boolean)) !== options.path) {
+  if (
+    resolveBackendPath(options.path.split("/").filter(Boolean)) !== options.path
+  ) {
     return {
       response: errorResponse(400, "Unsupported API path."),
       upstreamSetCookies: [],
@@ -234,7 +243,10 @@ export async function forwardToBackend(
   // SameSite=Lax is the primary defense; these checks also cover same-site
   // cross-origin requests. Requests without browser security headers are left
   // alone so local tooling and server-to-server calls keep working.
-  if (METHODS_WITH_CSRF_CHECK.has(request.method) && !isAllowedBrowserMutation(request)) {
+  if (
+    METHODS_WITH_CSRF_CHECK.has(request.method) &&
+    !isAllowedBrowserMutation(request)
+  ) {
     return {
       response: errorResponse(403, "Cross-origin requests are not allowed."),
       upstreamSetCookies: [],
