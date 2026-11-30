@@ -46,7 +46,7 @@ function getAttendancePreview(payload: GenerateReportPayload): ReportPreview {
         rows.push({
             Date: formatDate(payload.period.year, payload.period.month, day),
             Status: "Present",
-            "Time In": "8:00 AM",
+            "Time in": "8:00 AM",
             "Time Out": "5:00 PM",
             "Regular Hours": payableHours,
             "Overtime Hours": overtimeHours,

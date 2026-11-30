@@ -1,6 +1,8 @@
 export type ReportsSummary = {
+    success: boolean;
+    message: string;
     attendanceRate: number;
-    leaveUsed: number;
+    leaveDays: number;
     totalCashAdvance: number;
-    totalReimbursed: number;
+    totalReimbursement: number;
 }

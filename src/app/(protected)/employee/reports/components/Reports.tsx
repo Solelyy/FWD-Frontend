@@ -35,6 +35,8 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
 
   const [selectedYear, setSelectedYear] = useState(today.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(today.getMonth());
+  const [summaryYear, setSummaryYear] = useState(selectedYear);
+  const [summaryMonth, setSummaryMonth] = useState(selectedMonth);
   const [selectedModule, setSelectedModule] = useState<ModuleKey>("ATTENDANCE");
 
   const [attendanceCutoff, setAttendanceCutoff] = useState("15");
@@ -43,7 +45,7 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
   const [previewPayload, setPreviewPayload] =
     useState<GenerateReportPayload | null>(null);
 
-  const summaryQuery = useReportsSummary(selectedMonth + 1, selectedYear);
+  const summaryQuery = useReportsSummary(summaryMonth + 1, summaryYear);
   const previewMutation = useReportPreview();
 
   const selectedMonthLabel = useMemo(
@@ -81,6 +83,9 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
   const isPreviewCurrent =
     previewPayload !== null &&
     JSON.stringify(previewPayload) === JSON.stringify(payload);
+  const previewData = previewMutation.data;
+  const hasRecords = (previewData?.rows.length ?? 0) > 0;
+  const canExport = isPreviewCurrent && hasRecords;
 
   const validateAvailability = () => {
     const message = getReportAvailabilityMessage({
@@ -123,6 +128,11 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
       return;
     }
 
+    if (!hasRecords) {
+      toast.warning("No records to export.");
+      return;
+    }
+
     try {
       await exportReportApi(payload, fileType);
       toast.success(`Report exported as ${fileType.toUpperCase()}.`);
@@ -135,7 +145,15 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
 
   return (
     <div className="space-y-4 md:space-y-6 lg:space-y-8">
-      <ReportsCards data={summaryQuery.data} />
+      <ReportsCards
+        data={summaryQuery.data}
+        isLoading={summaryQuery.isFetching}
+        hasError={summaryQuery.isError}
+        summaryYear={summaryYear}
+        summaryMonth={summaryMonth}
+        onSummaryYearChange={setSummaryYear}
+        onSummaryMonthChange={setSummaryMonth}
+      />
 
       {/* My Reports */}
       <Card className="space-y-5 p-5 md:p-6">
@@ -179,12 +197,13 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
             selectedWeekLabel={selectedWeekLabel}
             isGenerating={previewMutation.isPending}
             hasPreview={isPreviewCurrent}
+            canExport={canExport}
             onGenerate={handleGenerate}
             onExport={handleExport}
           />
         </div>
       </Card>
-      {previewMutation.data && isPreviewCurrent && (
+      {previewData && isPreviewCurrent && (
         <Card className="space-y-4 p-5 md:p-6">
           <div>
             <h2 className="text-lg font-semibold">Report Preview</h2>
@@ -192,7 +211,7 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
               Here is your generated report. Feel free to export it.
             </p>
           </div>
-          <ReportPreviewTable preview={previewMutation.data} />
+          <ReportPreviewTable preview={previewData} />
         </Card>
       )}
     </div>
