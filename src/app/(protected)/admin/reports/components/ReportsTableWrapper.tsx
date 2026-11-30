@@ -22,6 +22,7 @@ type ReportsTableWrapperProps = {
   title: string;
   description: string;
   table: React.ReactNode;
+  selectedPeriodLabel?: string;
   showMonthYear?: boolean;
   isAttendance?: boolean;
   isCashAdvance?: boolean;
@@ -50,6 +51,7 @@ export default function ReportsTableWrapper({
   title,
   description,
   table,
+  selectedPeriodLabel,
   showMonthYear = false,
   isAttendance = false,
   isCashAdvance = false,
@@ -76,25 +78,6 @@ export default function ReportsTableWrapper({
       <CardHeader className="gap-3 border-b pb-5">
         <div className="flex items-center justify-between gap-4">
           <CardTitle className="text-lg md:text-xl">{title}</CardTitle>
-          <span
-            role="status"
-            aria-live="polite"
-            className={cn(
-              "inline-flex min-w-0 shrink-0 items-center justify-end gap-1.5 text-xs font-normal text-muted-foreground sm:min-w-32",
-              // Keep the live region in the accessibility tree; only its text changes.
-              !isBusy && "opacity-0",
-            )}
-          >
-            {isBusy && (
-              <>
-                <LoaderCircleIcon
-                  className="size-3.5 animate-spin"
-                  aria-hidden="true"
-                />
-                {isLoading ? "Loading report…" : "Updating report…"}
-              </>
-            )}
-          </span>
         </div>
         <div className="flex flex-col gap-5">
           <CardDescription className="md:text-base">
@@ -201,7 +184,31 @@ export default function ReportsTableWrapper({
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-5 pt-5">{table}</CardContent>
+      <CardContent className="flex flex-col gap-5 pt-5">
+        <div className="flex min-h-4 items-center gap-2 text-xs text-muted-foreground">
+          {selectedPeriodLabel && <span>{selectedPeriodLabel}</span>}
+          {/* Separate from the date; keep the live region mounted while idle. */}
+          <span
+            role="status"
+            aria-live="polite"
+            className={cn(
+              "inline-flex items-center gap-1.5",
+              !isBusy && "opacity-0",
+            )}
+          >
+            {isBusy && (
+              <>
+                <LoaderCircleIcon
+                  className="size-3.5 animate-spin"
+                  aria-hidden="true"
+                />
+                {isLoading ? "Loading…" : "Updating…"}
+              </>
+            )}
+          </span>
+        </div>
+        {table}
+      </CardContent>
     </Card>
   );
 }

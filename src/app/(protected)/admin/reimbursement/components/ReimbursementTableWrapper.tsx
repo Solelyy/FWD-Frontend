@@ -1,7 +1,6 @@
 "use client";
 
 import SearchBar from "@/components/shared/SearchBar";
-import DatePicker from "@/app/(protected)/admin/leave/components/DatePicker";
 import {
   Card,
   CardContent,
@@ -9,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getTodayFormatted } from "@/lib/util/date-format";
+import { format } from "date-fns";
 import { useState } from "react";
 import FilterButtons from "@/app/(protected)/admin/leave/components/LeaveFilterButtons";
 import ReimbursementTable from "./ReimbursementTable";
@@ -30,14 +29,40 @@ export default function ReimbursementTableWrapper() {
     LeaveStatusFilter.ALL,
   );
 
+  const selectedPeriodLabel = format(new Date(year, month, 1), "MMMM yyyy");
+
   const { data: summary } = useEmployeesReimbursementSummary(month, year);
-  const { data, isLoading, error } = useEmployeesReimbursementRequests({
+  const { data, isLoading, isFetching, error } = useEmployeesReimbursementRequests({
     page,
     year,
     month,
     filter,
     limit,
   });
+
+  // Changing any query criterion invalidates the current page.
+  const resetPage = () => setPage(1);
+
+  const handleYearChange = (nextYear: number) => {
+    setYear(nextYear);
+    resetPage();
+  };
+
+  const handleMonthChange = (nextMonth: number) => {
+    setMonth(nextMonth);
+    resetPage();
+  };
+
+  const handleFilterChange = (nextFilter: LeaveStatusFilter) => {
+    setFilter(nextFilter);
+    resetPage();
+  };
+
+  const handleSearchChange = (nextSearchTerm: string) => {
+    setSearchTerm(nextSearchTerm);
+    resetPage();
+  };
+
   return (
     <div className="space-y-4 md:space-y-6 lg:space-y-8">
       <ReimbursementCard data={summary} />
@@ -50,26 +75,28 @@ export default function ReimbursementTableWrapper() {
               {" "}
               This shows monthly reimbursement requests{" "}
             </CardDescription>
-            <div className="flex gap-2">
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
               <MonthYearPicker
                 year={year}
                 month={month}
-                onYearChange={setYear}
-                onMonthChange={setMonth}
+                onYearChange={handleYearChange}
+                onMonthChange={handleMonthChange}
               />
-              <SearchBar value={searchTerm} onChange={setSearchTerm} />
+              <SearchBar value={searchTerm} onChange={handleSearchChange} />
             </div>
           </div>
         </CardHeader>
 
         <CardContent className="flex flex-col gap-4 space-y-2">
-          <FilterButtons filter={filter} onFilterChange={setFilter} />
+          <FilterButtons filter={filter} onFilterChange={handleFilterChange} />
           <ReimbursementTable
             data={data}
             page={page}
             isLoading={isLoading}
+            isFetching={isFetching}
             setPage={setPage}
             searchTerm={searchTerm}
+            dateLabel={selectedPeriodLabel}
             error={error}
           />
         </CardContent>

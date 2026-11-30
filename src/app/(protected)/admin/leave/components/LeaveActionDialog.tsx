@@ -80,7 +80,7 @@ export default function LeaveActionDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="w-full max-w-sm">
+      <DialogContent className="max-h-[85vh] w-[calc(100%-2rem)] max-w-sm overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {Icon && <Icon className="w-5 h-5" />}

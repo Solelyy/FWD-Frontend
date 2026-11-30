@@ -1,7 +1,7 @@
 "use client"
 
 import { Table, TableBody, TableHead, TableHeader, TableRow, TableCell } from "@/components/ui/table";
-import { AttendanceLogsSkeletonRows } from "@/components/skeletons/AttendanceLogsSkeleton";
+import { LeaveBalancesTableSkeletonRows } from "./LeaveBalancesTableSkeletonRows";
 import { fullName } from "@/lib/util/name-format";
 import { EmployeesLeaveBalancesResponse } from "../types/leave-balances";
 import AvatarInitials from "@/lib/components/AvatarInitials";
@@ -27,8 +27,8 @@ export default function LeaveBalancesTable({data, isLoading, error,}: Props) {
         <>
         <div className="flex flex-col space-y4">
             
-            <div className="flex-1 overflow-x-auto border rounded-md">
-                <Table>
+            <div className="min-w-0 flex-1 overflow-x-auto border rounded-md">
+                <Table className="min-w-[480px]">
                     <TableHeader className="bg-muted/60">
                         <TableRow>
                             <TableHead>Employee</TableHead>
@@ -40,21 +40,21 @@ export default function LeaveBalancesTable({data, isLoading, error,}: Props) {
                             
                     <TableBody>
                         {isLoading && (
-                            <AttendanceLogsSkeletonRows />
+                            <LeaveBalancesTableSkeletonRows />
                         )}
                         
                         {error && (
                             <TableRow>
-                                <TableCell colSpan={5} className="text-center py-8 text-red-400">
-                                    Failed to load accounts.
+                                <TableCell colSpan={4} className="text-center py-8 text-red-400">
+                                    Failed to load leave balances.
                                 </TableCell>
                             </TableRow>
                         )}
                         
                         {!isLoading && !error && employee.length === 0 && (
                             <TableRow>
-                                <TableCell colSpan={5} className="text-center py-8">
-                                    "No employee leave balances records yet."
+                                <TableCell colSpan={4} className="text-center py-8">
+                                    No employee leave balances records yet.
                                 </TableCell>
                             </TableRow>
                         )}

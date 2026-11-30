@@ -18,10 +18,10 @@ const filters: { key: ReportFilter; label: string; icon: LucideIcon }[] = [
 ]
 
 export default function FilterButtons({ activeFilter, onFilterChange }: FilterButtonsProps) {
-    const buttonStyle = "h-auto min-h-17 flex-1 rounded-lg py-3 transition-colors dark:border dark:border-border"
+    const buttonStyle = "h-auto min-h-17 w-full rounded-lg py-3 transition-colors dark:border dark:border-border"
     
     return (
-        <div className="flex flex-wrap gap-2 items-center">
+        <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4">
             {filters.map((filter) => {
                 const isActive = activeFilter === filter.key
                 const Icon = filter.icon

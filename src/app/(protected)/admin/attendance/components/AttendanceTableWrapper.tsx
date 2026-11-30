@@ -4,6 +4,7 @@ import SearchBar from "@/components/shared/SearchBar";
 import DatePicker from "./DatePicker";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState } from "react";
+import { format } from "date-fns";
 import FilterButtons from "./FilterButtons";
 import AttendanceTable from "./AttendanceTable";
 import { useEmployeeAttendance } from "../hooks/useEmployeesAttendance";
@@ -21,9 +22,39 @@ export default function AttendanceTableWrapper() {
     const limit = 10;
 
     const [filter, setFilter] = useState<AttendanceStatusFilter>(AttendanceStatusFilter.ALL);
+    const selectedDateLabel = format(new Date(year, month, day), "PP");
 
-    const {data, isLoading, error} = useEmployeeAttendance({page, limit, year, month, day, filter});
+    const {data, isLoading, isFetching, error} = useEmployeeAttendance({page, limit, year, month, day, filter});
     const {data: attendanceStats, isLoading: attendanceStats_isLoading} = useAttendanceStats(day, month, year)
+
+    // Changing any query criterion invalidates the current page.
+    const resetPage = () => setPage(1);
+
+    const handleYearChange = (nextYear: number) => {
+        setYear(nextYear);
+        resetPage();
+    };
+
+    const handleMonthChange = (nextMonth: number) => {
+        setMonth(nextMonth);
+        resetPage();
+    };
+
+    const handleDayChange = (nextDay: number) => {
+        setDay(nextDay);
+        resetPage();
+    };
+
+    const handleFilterChange = (nextFilter: AttendanceStatusFilter) => {
+        setFilter(nextFilter);
+        resetPage();
+    };
+
+    const handleSearchChange = (nextSearchTerm: string) => {
+        setSearchTerm(nextSearchTerm);
+        resetPage();
+    };
+
     return ( 
         <div className="space-y-4 md:space-y-6 lg:space-y-8">
         <AttendanceCards data={attendanceStats}/>
@@ -39,18 +70,27 @@ export default function AttendanceTableWrapper() {
                             year={year}
                             month={month}
                             day={day}
-                            onYearChange={setYear}
-                            onMonthChange={setMonth}
-                            onDayChange={setDay}
+                            onYearChange={handleYearChange}
+                            onMonthChange={handleMonthChange}
+                            onDayChange={handleDayChange}
                         />
-                        <SearchBar value={searchTerm} onChange ={setSearchTerm} />
+                        <SearchBar value={searchTerm} onChange={handleSearchChange} />
                     </div>
                 </div>
             </CardHeader>
 
             <CardContent className="flex flex-col gap-4 space-y-2">
-                <FilterButtons filter={filter} onFilterChange={setFilter}/>
-                <AttendanceTable data={data} error={error} isLoading={isLoading} page={page} setPage={setPage} searchTerm={searchTerm}/> 
+                <FilterButtons filter={filter} onFilterChange={handleFilterChange}/>
+                <AttendanceTable
+                    data={data}
+                    error={error}
+                    isLoading={isLoading}
+                    isFetching={isFetching}
+                    page={page}
+                    setPage={setPage}
+                    searchTerm={searchTerm}
+                    dateLabel={selectedDateLabel}
+                />
             </CardContent>
         </Card>
         </div>
