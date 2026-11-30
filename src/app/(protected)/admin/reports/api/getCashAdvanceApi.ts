@@ -1,4 +1,7 @@
-import { EmployeesCashAdvanceReports } from "../types/cash-advance";
+import {
+    EmployeesCashAdvanceReports,
+    EmployeesCashAdvanceReportsResponse,
+} from "../types/cash-advance";
 import { mockEmployeesCashAdvanceReportsByWeek } from "../mock-data/cash-advance";
 
 export type CashAdvancePayload = {
@@ -33,7 +36,8 @@ export async function getCashAdvanceApi({
     credentials: "include",
   });
 
-  const result = await response.json();
+  const result: EmployeesCashAdvanceReportsResponse & { message?: string } =
+    await response.json();
 
   if (!response.ok) {
     throw new Error(
@@ -41,5 +45,12 @@ export async function getCashAdvanceApi({
     );
   }
 
-  return result;
+  return {
+    records: result.records,
+    meta: {
+      page: result.page,
+      limit: result.limit,
+      total: result.total,
+    },
+  };
 }

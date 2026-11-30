@@ -204,21 +204,43 @@ export default function MainReport() {
                 ? cashAdvanceMonth
                 : reimbursementMonth;
 
-            const onYearChange = isAttendance
-            ? setAttendanceYear
-            : isLeave
-              ? setLeaveYear
-              : isCashAdvance
-                ? setCashAdvanceYear
-                : setReimbursementYear;
+        // Changing the period of a report invalidates its current page.
+        const resetActivePage = () => setPage(activeFilter, 1);
 
-            const onMonthChange = isAttendance
-            ? setAttendanceMonth
-            : isLeave
-              ? setLeaveMonth
-              : isCashAdvance
-                ? setCashAdvanceMonth
-                : setReimbursementMonth;
+        const onYearChange = (year: number) => {
+            if (isAttendance) setAttendanceYear(year);
+            else if (isLeave) setLeaveYear(year);
+            else if (isCashAdvance) setCashAdvanceYear(year);
+            else setReimbursementYear(year);
+            resetActivePage();
+        };
+
+        const onMonthChange = (month: number) => {
+            if (isAttendance) setAttendanceMonth(month);
+            else if (isLeave) setLeaveMonth(month);
+            else if (isCashAdvance) setCashAdvanceMonth(month);
+            else setReimbursementMonth(month);
+            resetActivePage();
+        };
+
+        const onAttendanceCutoffChange = (nextCutoff: "15" | "30") => {
+            setCutoff(nextCutoff);
+            resetActivePage();
+        };
+
+        const onCashAdvanceWeekChange = (
+            week: "week-1" | "week-2" | "week-3" | "week-4",
+        ) => {
+            setCashAdvanceWeek(week);
+            resetActivePage();
+        };
+
+        const onReimbursementWeekChange = (
+            week: "week-1" | "week-2" | "week-3" | "week-4",
+        ) => {
+            setReimbursementWeek(week);
+            resetActivePage();
+        };
 
             const showMonthYear =
             activeFilter === "attendance" ||
@@ -247,11 +269,11 @@ export default function MainReport() {
                 onYearChange={onYearChange}
                 onMonthChange={onMonthChange}
                 attendanceCutoff={cutoff}
-                onAttendanceCutoffChange={setCutoff}
+                onAttendanceCutoffChange={onAttendanceCutoffChange}
                 cashAdvanceWeek={cashAdvanceWeek}
-                onCashAdvanceWeekChange={setCashAdvanceWeek}
+                onCashAdvanceWeekChange={onCashAdvanceWeekChange}
                 reimbursementWeek={reimbursementWeek}
-                onReimbursementWeekChange={setReimbursementWeek}
+                onReimbursementWeekChange={onReimbursementWeekChange}
                 searchTerm={searchTerm}
                 onSearchTermChange={(value) => {
                     setSearchTerm(value);

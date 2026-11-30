@@ -93,9 +93,10 @@ export default function ReportsAttendanceTable({data, isLoading, error, searchTe
             </div>
 
             </div>
-            <PaginationSimple 
-                page={page} 
+            <PaginationSimple
+                page={page}
                 total={data?.meta.total ?? 0}
+                totalPages={data?.meta.totalPages}
                 limit={data?.meta.limit ?? 10}
                 onPageChange={setPage}
             />

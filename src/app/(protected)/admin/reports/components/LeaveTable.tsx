@@ -30,6 +30,7 @@ export default function ReportsLeaveTable({
   setPage,
 }: Props) {
   const records = data?.records ?? [];
+  const limit = data?.meta.limit ?? 10;
 
   const normalizedSearch = searchTerm.trim().toLowerCase();
 
@@ -110,12 +111,15 @@ export default function ReportsLeaveTable({
           </Table>
         </div>
       </div>
-      <PaginationSimple
-        page={page}
-        total={data?.meta?.total ?? 0}
-        limit={data?.meta?.limit ?? 10}
-        onPageChange={setPage}
-      />
+      {(records.length > 0 || page > 1) && (
+        <PaginationSimple
+          page={page}
+          total={null}
+          limit={limit}
+          hasMore={records.length === limit}
+          onPageChange={setPage}
+        />
+      )}
     </>
   );
 }

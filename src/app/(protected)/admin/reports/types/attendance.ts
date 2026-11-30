@@ -16,11 +16,24 @@ export interface EmployeeAttendance extends EmployeeBasicInfo {
     totalPayableHours: number;
 }
 
+// Backend response: employees are returned under `employees`, not `records`.
+export type EmployeeAttendancesResponse = {
+    employees: EmployeeAttendance[];
+    meta: {
+        page: number;
+        limit: number;
+        total: number;
+        totalPages: number;
+    };
+}
+
 export type EmployeeAttendances = {
     records: EmployeeAttendance[];
+    // The backend meta object is preserved as-is, including totalPages.
     meta: {
-        page: number
-        limit: number
-        total: number
+        page: number;
+        limit: number;
+        total: number;
+        totalPages?: number;
     }
 }

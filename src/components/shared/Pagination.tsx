@@ -7,25 +7,30 @@ import {
 
 type PaginationProps = {
   page: number;
-  total: number;
+  total: number | null;
   limit: number;
   onPageChange: (page: number) => void;
+  // Used when the backend supplies the page count directly.
+  totalPages?: number;
+  // Only used when the total is unknown: a full page suggests another page exists.
+  hasMore?: boolean;
 }
-export function PaginationSimple({page, total, limit, onPageChange}: PaginationProps) {
-  const safeTotal = total ?? 0;
-  const totalPages = Math.ceil(safeTotal / limit);
+export function PaginationSimple({page, total, limit, onPageChange, totalPages, hasMore = false}: PaginationProps) {
+  const isTotalUnknown = total == null;
+  const resolvedTotalPages = totalPages ?? (isTotalUnknown ? 0 : Math.ceil(total / limit));
 
-  if (totalPages <= 1) return null;
+  // With a known total, a single page or less needs no pagination.
+  if (!isTotalUnknown && resolvedTotalPages <= 1) return null;
 
-  const isNextDisabled = page >= totalPages;
+  const isNextDisabled = isTotalUnknown ? !hasMore : page >= resolvedTotalPages;
   const isPrevDisabled = page <= 1;
   return (
     <Pagination>
       <PaginationContent>
         {/* Previous */}
         <PaginationItem>
-          <PaginationLink 
-          href="#" isActive 
+          <PaginationLink
+          href="#" isActive
           aria-disabled={isPrevDisabled}
           className={isPrevDisabled ? "pointer-events-none opacity-50" : ""}
           onClick={(e)=> {
@@ -38,10 +43,10 @@ export function PaginationSimple({page, total, limit, onPageChange}: PaginationP
           </PaginationLink>
         </PaginationItem>
 
-        {/* Page numbers */}
-        {Array.from({length: totalPages }, (_,i) => {
+        {/* Page numbers require an exact total; never infer one from a full page. */}
+        {!isTotalUnknown && Array.from({length: resolvedTotalPages }, (_,i) => {
           const pageNumber = i +1
-          
+
           return (
             <PaginationItem key={pageNumber}>
               <PaginationLink href="#"
