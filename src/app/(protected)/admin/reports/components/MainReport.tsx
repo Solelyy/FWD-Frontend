@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react";
+import { format } from "date-fns";
 import ReportsAttendanceTable from "./AttendanceTable";
 import ReportsCashAdvanceTable from "./CashAdvanceTable";
 import FilterButtons, { type ReportFilter } from "./FilterButtons";
@@ -232,6 +233,15 @@ export default function MainReport() {
                 ? cashAdvanceMonth
                 : reimbursementMonth;
 
+        const selectedPeriodLabel = [
+            format(new Date(selectedYear, selectedMonth, 1), "MMMM yyyy"),
+            isAttendance ? `${cutoff}th cutoff` : null,
+            isCashAdvance ? cashAdvanceWeek.replace("week-", "Week ") : null,
+            isReimbursement ? reimbursementWeek.replace("week-", "Week ") : null,
+        ]
+            .filter(Boolean)
+            .join(" · ");
+
         // Changing the period of a report invalidates its current page.
         const resetActivePage = () => setPage(activeFilter, 1);
 
@@ -288,6 +298,7 @@ export default function MainReport() {
                         : reportContent.description
                 }
                 table={reportContent.table}
+                selectedPeriodLabel={selectedPeriodLabel}
                 isLoading={activeLoading}
                 isFetching={activeFetching}
                 showMonthYear={showMonthYear}
