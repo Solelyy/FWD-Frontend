@@ -27,6 +27,5 @@ export const mockEmployeesLeaveReports: EmployeesLeaveReports = {
 	meta: {
 		page: 1,
 		limit: 20,
-		total: 20,
 	},
 };

@@ -54,6 +54,7 @@ export default function MainReport() {
     const {
         data: attendanceReport,
         isLoading: loadingAttendance,
+        isFetching: fetchingAttendance,
         error: errorAttendance,
     } = useAttendanceReports({
         cutoff,
@@ -66,6 +67,7 @@ export default function MainReport() {
     const {
         data: leaveReport,
         isLoading: loadingLeave,
+        isFetching: fetchingLeave,
         error: errorLeave,
     } = useLeaveReports({
         month: leaveMonth,
@@ -77,6 +79,7 @@ export default function MainReport() {
     const {
         data: cashAdvanceReport,
         isLoading: loadingCashAdvance,
+        isFetching: fetchingCashAdvance,
         error: errorCashAdvance,
     } = useCashAdvanceReports({
         month: cashAdvanceMonth,
@@ -89,6 +92,7 @@ export default function MainReport() {
     const {
         data: reimbursementReport,
         isLoading: loadingReimbursement,
+        isFetching: fetchingReimbursement,
         error: errorReimbursement,
     } = useReimbursementReports({
         month: reimbursementMonth,
@@ -108,6 +112,7 @@ export default function MainReport() {
                         <ReportsReimbursementTable
                             data={reimbursementReport}
                             isLoading={loadingReimbursement}
+                            isFetching={fetchingReimbursement}
                             error={errorReimbursement}
                             searchTerm={searchTerm}
                             page={reimbursementPage}
@@ -123,6 +128,7 @@ export default function MainReport() {
                         <ReportsCashAdvanceTable
                             data={cashAdvanceReport}
                             isLoading={loadingCashAdvance}
+                            isFetching={fetchingCashAdvance}
                             error={errorCashAdvance}
                             searchTerm={searchTerm}
                             page={cashAdvancePage}
@@ -138,6 +144,7 @@ export default function MainReport() {
                         <ReportsLeaveTable
                             data={leaveReport}
                             isLoading={loadingLeave}
+                            isFetching={fetchingLeave}
                             error={errorLeave}
                             searchTerm={searchTerm}
                             page={leavePage}
@@ -154,6 +161,7 @@ export default function MainReport() {
                         <ReportsAttendanceTable
                             data={attendanceReport}
                             isLoading={loadingAttendance}
+                            isFetching={fetchingAttendance}
                             error={errorAttendance}
                             searchTerm={searchTerm}
                             page={attendancePage}
@@ -165,28 +173,48 @@ export default function MainReport() {
     }, [
         activeFilter,
         attendanceReport,
-            cashAdvanceReport,
-        errorAttendance,
-            errorCashAdvance,
-        errorLeave,
-            errorReimbursement,
+        cashAdvanceReport,
         leaveReport,
+        reimbursementReport,
         loadingAttendance,
-            loadingCashAdvance,
+        loadingCashAdvance,
         loadingLeave,
-            loadingReimbursement,
-            attendancePage,
-            cashAdvancePage,
-            leavePage,
-            reimbursementReport,
-            reimbursementPage,
-            searchTerm,
+        loadingReimbursement,
+        fetchingAttendance,
+        fetchingCashAdvance,
+        fetchingLeave,
+        fetchingReimbursement,
+        errorAttendance,
+        errorCashAdvance,
+        errorLeave,
+        errorReimbursement,
+        attendancePage,
+        cashAdvancePage,
+        leavePage,
+        reimbursementPage,
+        searchTerm,
     ]);
 
     const isAttendance = activeFilter === "attendance";
             const isLeave = activeFilter === "leave";
             const isCashAdvance = activeFilter === "cash-advance";
             const isReimbursement = activeFilter === "reimbursement";
+
+    const activeLoading = isAttendance
+        ? loadingAttendance
+        : isLeave
+          ? loadingLeave
+          : isCashAdvance
+            ? loadingCashAdvance
+            : loadingReimbursement;
+
+    const activeFetching = isAttendance
+        ? fetchingAttendance
+        : isLeave
+          ? fetchingLeave
+          : isCashAdvance
+            ? fetchingCashAdvance
+            : fetchingReimbursement;
 
             const selectedYear = isAttendance
             ? attendanceYear
@@ -204,21 +232,43 @@ export default function MainReport() {
                 ? cashAdvanceMonth
                 : reimbursementMonth;
 
-            const onYearChange = isAttendance
-            ? setAttendanceYear
-            : isLeave
-              ? setLeaveYear
-              : isCashAdvance
-                ? setCashAdvanceYear
-                : setReimbursementYear;
+        // Changing the period of a report invalidates its current page.
+        const resetActivePage = () => setPage(activeFilter, 1);
 
-            const onMonthChange = isAttendance
-            ? setAttendanceMonth
-            : isLeave
-              ? setLeaveMonth
-              : isCashAdvance
-                ? setCashAdvanceMonth
-                : setReimbursementMonth;
+        const onYearChange = (year: number) => {
+            if (isAttendance) setAttendanceYear(year);
+            else if (isLeave) setLeaveYear(year);
+            else if (isCashAdvance) setCashAdvanceYear(year);
+            else setReimbursementYear(year);
+            resetActivePage();
+        };
+
+        const onMonthChange = (month: number) => {
+            if (isAttendance) setAttendanceMonth(month);
+            else if (isLeave) setLeaveMonth(month);
+            else if (isCashAdvance) setCashAdvanceMonth(month);
+            else setReimbursementMonth(month);
+            resetActivePage();
+        };
+
+        const onAttendanceCutoffChange = (nextCutoff: "15" | "30") => {
+            setCutoff(nextCutoff);
+            resetActivePage();
+        };
+
+        const onCashAdvanceWeekChange = (
+            week: "week-1" | "week-2" | "week-3" | "week-4",
+        ) => {
+            setCashAdvanceWeek(week);
+            resetActivePage();
+        };
+
+        const onReimbursementWeekChange = (
+            week: "week-1" | "week-2" | "week-3" | "week-4",
+        ) => {
+            setReimbursementWeek(week);
+            resetActivePage();
+        };
 
             const showMonthYear =
             activeFilter === "attendance" ||
@@ -238,6 +288,8 @@ export default function MainReport() {
                         : reportContent.description
                 }
                 table={reportContent.table}
+                isLoading={activeLoading}
+                isFetching={activeFetching}
                 showMonthYear={showMonthYear}
                 isAttendance={isAttendance}
                 isCashAdvance={isCashAdvance}
@@ -247,11 +299,11 @@ export default function MainReport() {
                 onYearChange={onYearChange}
                 onMonthChange={onMonthChange}
                 attendanceCutoff={cutoff}
-                onAttendanceCutoffChange={setCutoff}
+                onAttendanceCutoffChange={onAttendanceCutoffChange}
                 cashAdvanceWeek={cashAdvanceWeek}
-                onCashAdvanceWeekChange={setCashAdvanceWeek}
+                onCashAdvanceWeekChange={onCashAdvanceWeekChange}
                 reimbursementWeek={reimbursementWeek}
-                onReimbursementWeekChange={setReimbursementWeek}
+                onReimbursementWeekChange={onReimbursementWeekChange}
                 searchTerm={searchTerm}
                 onSearchTermChange={(value) => {
                     setSearchTerm(value);

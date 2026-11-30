@@ -10,11 +10,17 @@ export interface EmployeeLeaveReport {
     accumulatedLeave: number;
 }
 
+// Backend response: pagination fields are top-level and there is no total.
+export type EmployeesLeaveReportsResponse = {
+    records: EmployeeLeaveReport[];
+    page: number;
+    limit: number;
+};
+
 export type EmployeesLeaveReports = {
     records: EmployeeLeaveReport[];
     meta: {
         page: number;
         limit: number;
-        total: number;
     };
 };

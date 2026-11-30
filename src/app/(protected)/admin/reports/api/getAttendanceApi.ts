@@ -1,4 +1,7 @@
-import { EmployeeAttendances } from "../types/attendance";
+import {
+    EmployeeAttendances,
+    EmployeeAttendancesResponse,
+} from "../types/attendance";
 import { mockEmployeeAttendances } from "../mock-data/attendance";
 
 export type AttendancePayload = {
@@ -34,7 +37,8 @@ export async function getAttendanceApi({
     credentials: "include",
   });
 
-  const result = await response.json();
+  const result: EmployeeAttendancesResponse & { message?: string } =
+    await response.json();
 
   if (!response.ok) {
     throw new Error(
@@ -42,5 +46,8 @@ export async function getAttendanceApi({
     );
   }
 
-  return result;
+  return {
+    records: result.employees,
+    meta: result.meta,
+  };
 }

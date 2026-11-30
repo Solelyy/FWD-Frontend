@@ -1,4 +1,7 @@
-import { EmployeesReimbursementReports } from "../types/reimbursement";
+import {
+    EmployeesReimbursementReports,
+    EmployeesReimbursementReportsResponse,
+} from "../types/reimbursement";
 import { mockEmployeesReimbursementReportsByWeek } from "../mock-data/reimbursement";
 
 export type ReimbursementPayload = {
@@ -33,7 +36,8 @@ export async function getReimbursementApi({
     credentials: "include",
   });
 
-  const result = await response.json();
+  const result: EmployeesReimbursementReportsResponse & { message?: string } =
+    await response.json();
 
   if (!response.ok) {
     throw new Error(
@@ -41,5 +45,12 @@ export async function getReimbursementApi({
     );
   }
 
-  return result;
+  return {
+    records: result.records,
+    meta: {
+      page: result.page,
+      limit: result.limit,
+      total: result.total,
+    },
+  };
 }

@@ -8,13 +8,14 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { EmployeesReimbursementReports } from "../types/reimbursement";
-import { AttendanceLogsSkeletonRows } from "@/components/skeletons/AttendanceLogsSkeleton";
+import { ReportTableSkeletonRows } from "./ReportTableSkeletonRows";
 import { fullName } from "@/lib/util/name-format";
 import AvatarInitials from "@/lib/components/AvatarInitials";
 
 type Props = {
   data?: EmployeesReimbursementReports;
   isLoading: boolean;
+  isFetching: boolean;
   error: Error | null;
   searchTerm?: string;
   page: number;
@@ -24,6 +25,7 @@ type Props = {
 export default function ReportsReimbursementTable({
   data,
   isLoading,
+  isFetching,
   error,
   searchTerm = "",
   page,
@@ -49,7 +51,10 @@ export default function ReportsReimbursementTable({
   return (
     <>
       <div className="flex flex-col space-y4">
-        <div className="flex-1 overflow-x-auto rounded-lg border border-border/70 bg-card">
+        <div
+          className="flex-1 overflow-x-auto rounded-lg border border-border/70 bg-card"
+          aria-busy={isLoading || isFetching}
+        >
           <Table>
             <TableHeader className="bg-muted/60">
               <TableRow>
@@ -59,7 +64,12 @@ export default function ReportsReimbursementTable({
             </TableHeader>
 
             <TableBody>
-              {isLoading && <AttendanceLogsSkeletonRows />}
+              {isLoading && (
+                <ReportTableSkeletonRows
+                  variant="reimbursement"
+                  rowCount={data?.meta.limit ?? 10}
+                />
+              )}
 
               {error && (
                 <TableRow>
@@ -109,6 +119,8 @@ export default function ReportsReimbursementTable({
         total={data?.meta?.total ?? 0}
         limit={data?.meta?.limit ?? 10}
         onPageChange={setPage}
+        isFetching={isFetching}
+        disabled={isFetching}
       />
     </>
   );

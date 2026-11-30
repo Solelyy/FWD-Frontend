@@ -1,4 +1,7 @@
-import { EmployeesLeaveReports } from "../types/leave";
+import {
+    EmployeesLeaveReports,
+    EmployeesLeaveReportsResponse,
+} from "../types/leave";
 import { mockEmployeesLeaveReports } from "../mock-data/leave";
 
 export type LeavePayload = {
@@ -22,7 +25,6 @@ export async function getLeaveApi({
       meta: {
         page,
         limit,
-        total: mockEmployeesLeaveReports.records.length,
       },
     };
   }
@@ -33,7 +35,8 @@ export async function getLeaveApi({
     credentials: "include",
   });
 
-  const result = await response.json();
+  const result: EmployeesLeaveReportsResponse & { message?: string } =
+    await response.json();
 
   if (!response.ok) {
     throw new Error(
@@ -41,5 +44,11 @@ export async function getLeaveApi({
     );
   }
 
-  return result;
+  return {
+    records: result.records,
+    meta: {
+      page: result.page,
+      limit: result.limit,
+    },
+  };
 }

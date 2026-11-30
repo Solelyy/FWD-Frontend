@@ -1,19 +1,20 @@
 import { PaginationSimple } from "@/components/shared/Pagination";
 import { Table, TableBody, TableHead, TableHeader, TableRow, TableCell } from "@/components/ui/table";
 import { EmployeeAttendances } from "../types/attendance";
-import { AttendanceLogsSkeletonRows } from "@/components/skeletons/AttendanceLogsSkeleton";
+import { ReportTableSkeletonRows } from "./ReportTableSkeletonRows";
 import { fullName } from "@/lib/util/name-format";
 import AvatarInitials from "@/lib/components/AvatarInitials";
 
 type Props = {
     data?: EmployeeAttendances;
     isLoading: boolean;
+    isFetching: boolean;
     error: Error | null;
     searchTerm?: string
     page: number;
     setPage: (page:number) => void
 }
-export default function ReportsAttendanceTable({data, isLoading, error, searchTerm="", page, setPage}: Props) {
+export default function ReportsAttendanceTable({data, isLoading, isFetching, error, searchTerm="", page, setPage}: Props) {
     const records = data?.records ?? [];
 
     const normalizedSearch = searchTerm.trim().toLowerCase();
@@ -33,7 +34,10 @@ export default function ReportsAttendanceTable({data, isLoading, error, searchTe
     return (
         <>
         <div className="flex flex-col space-y4">
-            <div className="flex-1 overflow-x-auto rounded-lg border border-border/70 bg-card">
+            <div
+                className="flex-1 overflow-x-auto rounded-lg border border-border/70 bg-card"
+                aria-busy={isLoading || isFetching}
+            >
                 <Table>
                     <TableHeader className="bg-muted/60">
                         <TableRow>
@@ -50,7 +54,10 @@ export default function ReportsAttendanceTable({data, isLoading, error, searchTe
                             
                     <TableBody>
                         {isLoading && (
-                            <AttendanceLogsSkeletonRows />
+                            <ReportTableSkeletonRows
+                                variant="attendance"
+                                rowCount={data?.meta.limit ?? 10}
+                            />
                         )}
                             
                         {error && (
@@ -93,11 +100,14 @@ export default function ReportsAttendanceTable({data, isLoading, error, searchTe
             </div>
 
             </div>
-            <PaginationSimple 
-                page={page} 
+            <PaginationSimple
+                page={page}
                 total={data?.meta.total ?? 0}
+                totalPages={data?.meta.totalPages}
                 limit={data?.meta.limit ?? 10}
                 onPageChange={setPage}
+                isFetching={isFetching}
+                disabled={isFetching}
             />
         </>
     ); 
