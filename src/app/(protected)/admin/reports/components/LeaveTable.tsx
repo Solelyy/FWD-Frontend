@@ -8,13 +8,14 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { EmployeesLeaveReports } from "../types/leave";
-import { AttendanceLogsSkeletonRows } from "@/components/skeletons/AttendanceLogsSkeleton";
+import { ReportTableSkeletonRows } from "./ReportTableSkeletonRows";
 import { fullName } from "@/lib/util/name-format";
 import AvatarInitials from "@/lib/components/AvatarInitials";
 
 type Props = {
   data?: EmployeesLeaveReports;
   isLoading: boolean;
+  isFetching: boolean;
   error: Error | null;
   searchTerm?: string;
   page: number;
@@ -24,6 +25,7 @@ type Props = {
 export default function ReportsLeaveTable({
   data,
   isLoading,
+  isFetching,
   error,
   searchTerm = "",
   page,
@@ -50,7 +52,10 @@ export default function ReportsLeaveTable({
   return (
     <>
       <div className="flex flex-col space-y4">
-        <div className="flex-1 overflow-x-auto rounded-lg border border-border/70 bg-card">
+        <div
+          className="flex-1 overflow-x-auto rounded-lg border border-border/70 bg-card"
+          aria-busy={isLoading || isFetching}
+        >
           <Table>
             <TableHeader className="bg-muted/60">
               <TableRow>
@@ -63,7 +68,12 @@ export default function ReportsLeaveTable({
             </TableHeader>
 
             <TableBody>
-              {isLoading && <AttendanceLogsSkeletonRows />}
+              {isLoading && (
+                <ReportTableSkeletonRows
+                  variant="leave"
+                  rowCount={data?.meta.limit ?? 10}
+                />
+              )}
 
               {error && (
                 <TableRow>
@@ -118,6 +128,8 @@ export default function ReportsLeaveTable({
           limit={limit}
           hasMore={records.length === limit}
           onPageChange={setPage}
+          isFetching={isFetching}
+          disabled={isFetching}
         />
       )}
     </>
