@@ -1,6 +1,42 @@
 import { getMockReportPreview } from "../mock-data/report-preview";
-import type { GenerateReportPayload, ReportPreview } from "../types/report-builder";
+import {
+  moduleOptions,
+  type GenerateReportPayload,
+  type ModuleKey,
+  type ReportPreview,
+} from "../types/report-builder";
 import { normalizeReportRows } from "../utils/report-format";
+
+const noRecordMessages: Partial<Record<ModuleKey, string>> = {
+  LEAVE: "user doesnt have any record for leave yet",
+  REIMBURSEMENT: "user doesnt have any record for reimbursements yet",
+};
+
+function getEmptyReportPreview(
+  payload: GenerateReportPayload,
+  message: unknown,
+): ReportPreview | null {
+  const expectedMessage = noRecordMessages[payload.module];
+  if (!expectedMessage || message !== expectedMessage) {
+    return null;
+  }
+
+  const monthLabel = new Date(
+    payload.period.year,
+    payload.period.month - 1,
+    1,
+  ).toLocaleDateString("en-US", { month: "long" });
+
+  return {
+    employeeName: "",
+    reportLabel:
+      moduleOptions.find((option) => option.value === payload.module)?.label ?? "",
+    dateLabel: `${monthLabel} ${payload.period.year}`,
+    columns: [],
+    rows: [],
+    totals: [],
+  };
+}
 
 export async function previewReportApi(payload: GenerateReportPayload): Promise<ReportPreview> {
     if (process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true") {
@@ -17,6 +53,13 @@ export async function previewReportApi(payload: GenerateReportPayload): Promise<
     });
 
     const result = await response.json().catch(() => null);
+
+    if (response.status === 404) {
+        const emptyPreview = getEmptyReportPreview(payload, result?.message);
+        if (emptyPreview) {
+            return emptyPreview;
+        }
+    }
 
     if (!response.ok) {
         throw new Error(result?.message || "Unable to generate report preview.");

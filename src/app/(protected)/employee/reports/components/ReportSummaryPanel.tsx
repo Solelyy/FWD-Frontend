@@ -23,6 +23,7 @@ type ReportSummaryPanelProps = {
   selectedWeekLabel: string;
   isGenerating?: boolean;
   hasPreview: boolean;
+  canExport?: boolean;
   onGenerate: () => void;
   onExport: (fileType: FileType) => void;
 };
@@ -36,6 +37,7 @@ export default function ReportSummaryPanel({
   selectedWeekLabel,
   isGenerating = false,
   hasPreview,
+  canExport = hasPreview,
   onGenerate,
   onExport,
 }: ReportSummaryPanelProps) {
@@ -107,7 +109,7 @@ export default function ReportSummaryPanel({
         <div className="flex gap-0 border rounded-lg overflow-hidden">
           <Button
             variant="outline"
-            disabled={isGenerating || !hasPreview}
+            disabled={isGenerating || !canExport}
             className="flex-1 rounded-none border-0"
             onClick={() => onExport(selectedFileType)}
           >
@@ -119,7 +121,7 @@ export default function ReportSummaryPanel({
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                disabled={isGenerating || !hasPreview}
+                disabled={isGenerating || !canExport}
                 className="rounded-none border-0 px-2 w-auto"
               >
                 <ChevronDown className="h-4 w-4" />
@@ -151,6 +153,11 @@ export default function ReportSummaryPanel({
         {!hasPreview && (
           <p className="mt-2 text-xs text-muted-foreground mx-auto">
             Generate a preview before exporting.
+          </p>
+        )}
+        {hasPreview && !canExport && (
+          <p className="mt-2 text-xs text-muted-foreground mx-auto">
+            No records to export.
           </p>
         )}
       </div>

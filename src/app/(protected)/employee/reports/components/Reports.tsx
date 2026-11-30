@@ -83,6 +83,9 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
   const isPreviewCurrent =
     previewPayload !== null &&
     JSON.stringify(previewPayload) === JSON.stringify(payload);
+  const previewData = previewMutation.data;
+  const hasRecords = (previewData?.rows.length ?? 0) > 0;
+  const canExport = isPreviewCurrent && hasRecords;
 
   const validateAvailability = () => {
     const message = getReportAvailabilityMessage({
@@ -122,6 +125,11 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
   const handleExport = async (fileType: FileType) => {
     if (!isPreviewCurrent) {
       toast.warning("Generate the report preview before exporting.");
+      return;
+    }
+
+    if (!hasRecords) {
+      toast.warning("No records to export.");
       return;
     }
 
@@ -189,12 +197,13 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
             selectedWeekLabel={selectedWeekLabel}
             isGenerating={previewMutation.isPending}
             hasPreview={isPreviewCurrent}
+            canExport={canExport}
             onGenerate={handleGenerate}
             onExport={handleExport}
           />
         </div>
       </Card>
-      {previewMutation.data && isPreviewCurrent && (
+      {previewData && isPreviewCurrent && (
         <Card className="space-y-4 p-5 md:p-6">
           <div>
             <h2 className="text-lg font-semibold">Report Preview</h2>
@@ -202,7 +211,7 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
               Here is your generated report. Feel free to export it.
             </p>
           </div>
-          <ReportPreviewTable preview={previewMutation.data} />
+          <ReportPreviewTable preview={previewData} />
         </Card>
       )}
     </div>
