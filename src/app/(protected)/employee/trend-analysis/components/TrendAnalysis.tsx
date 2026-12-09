@@ -53,6 +53,21 @@ export function TrendAnalysis() {
     return { period, startMonth: start, endMonth: end };
   }, [currentMonth, endMonth, period, startMonth]);
   const query = useEmployeeTrendAnalysis(request, !validationError);
+  const chartPoints =
+    query.data?.status === "data"
+      ? query.data.points.map((point) => ({
+          ...point,
+          attendanceRate: point.attendanceRate ?? 0,
+          overtime: point.overtime ?? 0,
+          late: point.late ?? 0,
+          absent: point.absent ?? 0,
+          leave: point.leave ?? 0,
+          reimbursementCount: point.reimbursementCount ?? 0,
+          reimbursementAmount: point.reimbursementAmount ?? 0,
+          cashAdvanceCount: point.cashAdvanceCount ?? 0,
+          cashAdvanceAmount: point.cashAdvanceAmount ?? 0,
+        }))
+      : [];
 
   return (
     <div className="space-y-6">
@@ -127,7 +142,7 @@ export function TrendAnalysis() {
           <TrendChart
             title="Attendance"
             description="Your monthly attendance rate"
-            points={query.data.points}
+            points={chartPoints}
             metrics={[
               {
                 key: "attendanceRate",
@@ -140,7 +155,7 @@ export function TrendAnalysis() {
           <TrendChart
             title="Attendance activity"
             description="Your overtime, late, and absent occurrences"
-            points={query.data.points}
+            points={chartPoints}
             metrics={[
               { key: "overtime", label: "Overtime", color: "var(--chart-2)" },
               { key: "late", label: "Late", color: "var(--chart-3)" },
@@ -150,7 +165,7 @@ export function TrendAnalysis() {
           <TrendChart
             title="Leave"
             description="Your monthly leave activity"
-            points={query.data.points}
+            points={chartPoints}
             metrics={[
               { key: "leave", label: "Leave", color: "var(--chart-5)" },
             ]}
@@ -158,7 +173,7 @@ export function TrendAnalysis() {
           <TrendChart
             title="Reimbursement"
             description="Your monthly records and amount"
-            points={query.data.points}
+            points={chartPoints}
             metrics={[
               {
                 key: "reimbursementCount",
@@ -176,7 +191,7 @@ export function TrendAnalysis() {
           <TrendChart
             title="Cash advance"
             description="Your monthly records and amount"
-            points={query.data.points}
+            points={chartPoints}
             metrics={[
               {
                 key: "cashAdvanceCount",

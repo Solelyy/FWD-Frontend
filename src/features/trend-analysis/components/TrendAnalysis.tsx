@@ -42,6 +42,20 @@ export function TrendAnalysis() {
     return { period, startMonth: start, endMonth: end };
   }, [currentMonth, endMonth, period, startMonth]);
   const query = useTrendAnalysis(request, !validationError);
+  const chartPoints = query.data?.status === "data"
+    ? query.data.points.map((point) => ({
+        ...point,
+        attendanceRate: point.attendanceRate ?? 0,
+        overtime: point.overtime ?? 0,
+        late: point.late ?? 0,
+        absent: point.absent ?? 0,
+        leave: point.leave ?? 0,
+        reimbursementCount: point.reimbursementCount ?? 0,
+        reimbursementAmount: point.reimbursementAmount ?? 0,
+        cashAdvanceCount: point.cashAdvanceCount ?? 0,
+        cashAdvanceAmount: point.cashAdvanceAmount ?? 0,
+      }))
+    : [];
 
   const retry = () => { void query.refetch(); };
   return (
@@ -69,11 +83,11 @@ export function TrendAnalysis() {
       {query.data?.status === "empty" && <Card><CardContent className="py-10 text-center"><p className="font-medium">No data available</p><p className="mt-1 text-sm text-muted-foreground">{query.data.message ?? "There are no records for the selected period."}</p></CardContent></Card>}
       {query.data?.status === "data" && (
         <div className="grid gap-4 md:grid-cols-2">
-          <TrendChart title="Attendance" description="Monthly attendance rate" points={query.data.points} metrics={[{ key: "attendanceRate", label: "Attendance rate", color: "var(--chart-1)", suffix: "%" }]} />
-          <TrendChart title="Attendance activity" description="Overtime, late, and absent occurrences" points={query.data.points} metrics={[{ key: "overtime", label: "Overtime", color: "var(--chart-2)" }, { key: "late", label: "Late", color: "var(--chart-3)" }, { key: "absent", label: "Absent", color: "var(--chart-4)" }]} />
-          <TrendChart title="Leave" description="Monthly leave activity" points={query.data.points} metrics={[{ key: "leave", label: "Leave", color: "var(--chart-5)" }]} />
-          <TrendChart title="Reimbursement" description="Monthly records and amount" points={query.data.points} metrics={[{ key: "reimbursementCount", label: "Records", color: "var(--chart-1)" }, { key: "reimbursementAmount", label: "Amount", color: "var(--chart-2)", currency: true }]} />
-          <TrendChart title="Cash advance" description="Monthly records and amount" points={query.data.points} metrics={[{ key: "cashAdvanceCount", label: "Records", color: "var(--chart-3)" }, { key: "cashAdvanceAmount", label: "Amount", color: "var(--chart-4)", currency: true }]} />
+          <TrendChart title="Attendance" description="Monthly attendance rate" points={chartPoints} metrics={[{ key: "attendanceRate", label: "Attendance rate", color: "var(--chart-1)", suffix: "%" }]} />
+          <TrendChart title="Attendance activity" description="Overtime, late, and absent occurrences" points={chartPoints} metrics={[{ key: "overtime", label: "Overtime", color: "var(--chart-2)" }, { key: "late", label: "Late", color: "var(--chart-3)" }, { key: "absent", label: "Absent", color: "var(--chart-4)" }]} />
+          <TrendChart title="Leave" description="Monthly leave activity" points={chartPoints} metrics={[{ key: "leave", label: "Leave", color: "var(--chart-5)" }]} />
+          <TrendChart title="Reimbursement" description="Monthly records and amount" points={chartPoints} metrics={[{ key: "reimbursementCount", label: "Records", color: "var(--chart-1)" }, { key: "reimbursementAmount", label: "Amount", color: "var(--chart-2)", currency: true }]} />
+          <TrendChart title="Cash advance" description="Monthly records and amount" points={chartPoints} metrics={[{ key: "cashAdvanceCount", label: "Records", color: "var(--chart-3)" }, { key: "cashAdvanceAmount", label: "Amount", color: "var(--chart-4)", currency: true }]} />
         </div>
       )}
     </div>
