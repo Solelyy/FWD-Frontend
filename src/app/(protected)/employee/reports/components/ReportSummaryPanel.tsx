@@ -67,12 +67,12 @@ export default function ReportSummaryPanel({
           </div>
         )}
 
-        {selectedModule === "LEAVE" && (
+        {/* {selectedModule === "LEAVE" && (
           <div className="flex items-center justify-between gap-4">
             <span className="text-muted-foreground">Coverage</span>
             <span className="font-medium">Whole Year</span>
           </div>
-        )}
+        )} */}
       </div>
 
       <div className="mt-5 flex flex-col gap-2">
