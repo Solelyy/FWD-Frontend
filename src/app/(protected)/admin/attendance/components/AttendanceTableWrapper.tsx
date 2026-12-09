@@ -11,6 +11,8 @@ import { useEmployeeAttendance } from "../hooks/useEmployeesAttendance";
 import { AttendanceStatusFilter } from "../types/attendance-types";
 import { useAttendanceStats } from "../hooks/useAttendanceStats";
 import AttendanceCards from "./AttendanceCards";
+import type { EmployeeAttendance } from "../types/attendance-types";
+import type { AttendanceSessionState } from "../types/actions";
 
 export default function AttendanceTableWrapper() {
     const today = new Date();
@@ -19,11 +21,24 @@ export default function AttendanceTableWrapper() {
     const [month, setMonth] = useState(today.getMonth());
     const [day, setDay] = useState(today.getDate());
     const [page, setPage] = useState(1);
+    // Mutation feedback while the query still has stale data; fetched isChanged
+    // supplies the classification after reload.
+    const [attendanceStateByDate, setAttendanceStateByDate] = useState<Record<string, ReadonlyMap<string, AttendanceSessionState>>>({});
     const limit = 10;
 
     const [filter, setFilter] = useState<AttendanceStatusFilter>(AttendanceStatusFilter.ALL);
     const selectedDate = new Date(year, month, day);
     const selectedDateLabel = format(selectedDate, "PP");
+    const selectedDateKey = format(selectedDate, "yyyy-MM-dd");
+
+    const handleAttendanceChanged = (employeeId: EmployeeAttendance["employeeId"], date: Date, state: AttendanceSessionState) => {
+        const dateKey = format(date, "yyyy-MM-dd");
+        setAttendanceStateByDate((previous) => {
+            const employeeStates = new Map(previous[dateKey]);
+            employeeStates.set(employeeId, state);
+            return { ...previous, [dateKey]: employeeStates };
+        });
+    };
 
     const {data, isLoading, isFetching, isPlaceholderData, error} = useEmployeeAttendance({page, limit, year, month, day, filter});
     const {data: attendanceStats, isLoading: attendanceStats_isLoading} = useAttendanceStats(day, month, year)
@@ -93,6 +108,8 @@ export default function AttendanceTableWrapper() {
                     setPage={setPage}
                     searchTerm={searchTerm}
                     dateLabel={selectedDateLabel}
+                    attendanceSessionStates={attendanceStateByDate[selectedDateKey]}
+                    onAttendanceChanged={handleAttendanceChanged}
                 />
             </CardContent>
         </Card>

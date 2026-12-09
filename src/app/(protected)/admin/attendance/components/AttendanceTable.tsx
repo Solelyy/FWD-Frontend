@@ -12,7 +12,8 @@ import { LoaderCircleIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/util/utils";
 import { AttendanceType, } from "@/app/(protected)/employee/attendance/submit-attendance/types/attendanceType";
-import {statusStyles, formatStatusText, overtimeStatusStyle, formatOvertimeText} from "@/app/(protected)/admin/attendance/types/status-format"
+import {overtimeStatusStyle, formatOvertimeText} from "@/app/(protected)/admin/attendance/types/status-format"
+import { getAttendanceRowPresentation, type AttendanceSessionState } from "../types/actions";
 import AvatarInitials from "@/lib/components/AvatarInitials";
 import { fullName } from "@/lib/util/name-format";
 import ViewChangesDialog from "./ViewChangesDialog";
@@ -28,9 +29,11 @@ type Props = {
     setPage: (page: number)=> void
     searchTerm?: string
     dateLabel?: string
+    attendanceSessionStates?: ReadonlyMap<string, AttendanceSessionState>
+    onAttendanceChanged: (employeeId: EmployeeAttendance["employeeId"], date: Date, state: AttendanceSessionState) => void
 }
 
-export default function AttendanceTable({data, selectedDate, isLoading, isFetching, isPlaceholderData, error, page, setPage, searchTerm = "", dateLabel} : Props) {
+export default function AttendanceTable({data, selectedDate, isLoading, isFetching, isPlaceholderData, error, page, setPage, searchTerm = "", dateLabel, attendanceSessionStates, onAttendanceChanged} : Props) {
     const [ attendanceType, setAttendanceType ] = useState<AttendanceType>();
     const [ isViewDialogOpen, setViewDialogOpen ] = useState(false);
     const [selectedLog, setSelectedLog] = useState<EmployeeAttendance | null>(null);
@@ -51,6 +54,10 @@ export default function AttendanceTable({data, selectedDate, isLoading, isFetchi
             employeeId.includes(normalizedSearch)
         );
     });
+    const displayedLogs = filteredLogs.map((log) => ({
+        log,
+        ...getAttendanceRowPresentation(log, attendanceSessionStates?.get(log.employeeId)),
+    }));
 
         
     const handleViewTimein = (log: EmployeeAttendance) => {
@@ -130,7 +137,7 @@ export default function AttendanceTable({data, selectedDate, isLoading, isFetchi
                         )}
 
                         {!isLoading && !error && filteredLogs.length > 0 && 
-                            filteredLogs.map((log)=> (
+                            displayedLogs.map(({log, statusLabel, statusStyle, isMarkedAbsent, actions}) => (
                                 <TableRow key={log.attendanceId} className="group">
                                     <TableCell>
                                         <div className="flex gap-4 items-center">
@@ -163,13 +170,13 @@ export default function AttendanceTable({data, selectedDate, isLoading, isFetchi
 
                                     <TableCell>
                                         <div className="flex flex-wrap items-center gap-2">
-                                            {log.status && formatStatusText[log.status] && (
-                                                <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${statusStyles[log.status]}`}>
-                                                    {formatStatusText[log.status]}
+                                            {statusLabel && (
+                                                <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${statusStyle}`}>
+                                                    {statusLabel}
                                                 </span>
                                             )}
 
-                                            {log.overtimeStatus && formatOvertimeText[log.overtimeStatus] && (
+                                            {!isMarkedAbsent && log.overtimeStatus && formatOvertimeText[log.overtimeStatus] && (
                                                 <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${overtimeStatusStyle[log.overtimeStatus]}`}>
                                                     {formatOvertimeText[log.overtimeStatus]}
                                                 </span>
@@ -186,10 +193,10 @@ export default function AttendanceTable({data, selectedDate, isLoading, isFetchi
 
                                     </TableCell>
                                     <TableCell>
-                                        <Actions attendanceLog={log} selectedDate={selectedDate} disabled={isPlaceholderData}/>
+                                        <Actions attendanceLog={log} selectedDate={selectedDate} actions={actions} onAttendanceChanged={onAttendanceChanged} disabled={isPlaceholderData}/>
                                     </TableCell>
                                 </TableRow>
-                            ))             
+                            ))
                         }
                         </TableBody>
                     </Table> 
