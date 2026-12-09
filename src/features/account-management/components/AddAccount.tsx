@@ -46,7 +46,7 @@ export function AddAccountForm({ setOpen, role }: AddAccountFormProps) {
           reset();
           setOpen(false);
         },
-        onError: (err: any) => {
+        onError: (err) => {
           if (err.message.includes("Employee ID")) {
             setError("employeeId", { type: "server", message: err.message });
           } else if (err.message.includes("Email")) {
@@ -60,7 +60,7 @@ export function AddAccountForm({ setOpen, role }: AddAccountFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
       <FieldGroup>
         <div className="flex flex-col md:flex-row gap-4">
           <Field>
@@ -101,14 +101,28 @@ export function AddAccountForm({ setOpen, role }: AddAccountFormProps) {
         </Field>
 
         <Field>
-          <FieldLabel>{requiredLabel("Email")}</FieldLabel>
+          <FieldLabel htmlFor="account-email">
+            {requiredLabel("Email")}
+          </FieldLabel>
           <Input
+            id="account-email"
             type="email"
             placeholder="juandelacruz@gmail.com"
-            {...register("email", { required: "Email is required" })}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "account-email-error" : undefined}
+            {...register("email", {
+              required: "Email is required",
+              pattern: {
+                value: /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/,
+                message:
+                  "Enter a valid email address (e.g., juandelacruz@gmail.com)",
+              },
+            })}
           />
           {errors.email && (
-            <FormMessage variant="error" message={errors.email.message} />
+            <div id="account-email-error">
+              <FormMessage variant="error" message={errors.email.message} />
+            </div>
           )}
         </Field>
 

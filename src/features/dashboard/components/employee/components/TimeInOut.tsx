@@ -12,6 +12,14 @@ import { ViewDialog } from "./ViewDialog";
 import { isOvertimeApi } from "@/app/(protected)/employee/attendance/submit-attendance/api/isOvertimeApi";
 import { toast } from "sonner";
 
+const attendanceIndicatorStyles = {
+    onTime: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300",
+    late: "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900/50 dark:bg-orange-950/30 dark:text-orange-300",
+    undertime: "border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300",
+};
+
+const indicatorClassName = "inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium";
+
 export default function TimeinOut() {
     const [ open, setOpen ] = useState(false);
     const [ attendanceType, setAttendanceType ] = useState<AttendanceType>();
@@ -114,15 +122,18 @@ export default function TimeinOut() {
                             </Button>
                         </div>
                         
-                        <p className="text-md font-normal lg:text-lg">
+                        <p className="flex flex-wrap items-center gap-2 text-md font-normal lg:text-lg">
                             {attendance?.timeIn ? (
-                                <span>
-                                    {formatTime(attendance.timeIn)}
-                                    {attendance.isChanged 
-                                        ? ` (${attendanceText})`
-                                        : `${attendance.isLate ? " (Late)" : ""}`
-                                    }
-                                </span>
+                                <>
+                                    <span>{formatTime(attendance.timeIn)}</span>
+                                    {attendance.isChanged ? (
+                                        <span>({attendanceText})</span>
+                                    ) : (
+                                        <span className={`${indicatorClassName} ${attendance.isLate ? attendanceIndicatorStyles.late : attendanceIndicatorStyles.onTime}`}>
+                                            {attendance.isLate ? "Late" : "On Time"}
+                                        </span>
+                                    )}
+                                </>
                             ) : (
                                 "No time in yet"
                             )}
@@ -138,20 +149,24 @@ export default function TimeinOut() {
                             </Button>
                         </div>
                         
-                        <p className="text-md font-normal lg:text-lg">
+                        <p className="flex flex-wrap items-center gap-2 text-md font-normal lg:text-lg">
                             {attendance?.timeOut ? (
-                                <span>
-                                {formatTime(attendance.timeOut)}
-                                {attendance.isChanged 
-                                    ? ` (${attendanceText})`
-                                    :   `${attendance.isUndertime 
-                                        ? " (Undertime)"
-                                        : attendance.overtimeStatus
-                                        ? ` (${overtimeFormattedText[attendance.overtimeStatus]})`
-                                        : ""
-                                    }`
-                                }
-                                </span>
+                                <>
+                                    <span>{formatTime(attendance.timeOut)}</span>
+                                    {attendance.isChanged ? (
+                                        <span>({attendanceText})</span>
+                                    ) : attendance.isUndertime ? (
+                                        <span className={`${indicatorClassName} ${attendanceIndicatorStyles.undertime}`}>
+                                            Undertime
+                                        </span>
+                                    ) : attendance.overtimeStatus ? (
+                                        <span>({overtimeFormattedText[attendance.overtimeStatus]})</span>
+                                    ) : (
+                                        <span className={`${indicatorClassName} ${attendanceIndicatorStyles.onTime}`}>
+                                            On Time
+                                        </span>
+                                    )}
+                                </>
                             ) : (
                                 "No time out yet"
                             )}
