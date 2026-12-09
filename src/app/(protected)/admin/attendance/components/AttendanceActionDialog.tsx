@@ -5,12 +5,14 @@ import { Button } from "@/components/ui/button";
 import { useMemo, useState } from "react";
 import AddAttendance from "./AddAttendance";
 import { Label } from "@/components/ui/label";
+import { getOverrideInitialTime } from "./getOverrideInitialTime";
 
 
 type ActionDialogProps = {
     open: boolean
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
     attendanceLog: EmployeeAttendance
+    selectedDate: Date
     action: ActionPropsAttendance | null;
     onConfirm?: (
         attendanceLog: EmployeeAttendance,
@@ -23,7 +25,7 @@ type ActionDialogProps = {
 }
 
 export default function AttendanceActionDialog({
-    open, setOpen, attendanceLog, action, onConfirm, onCancel, isPending}: ActionDialogProps) {
+    open, setOpen, attendanceLog, selectedDate, action, onConfirm, onCancel, isPending}: ActionDialogProps) {
     const [attendanceTimes, setAttendanceTimes] = useState<{ timeIn?: Date; timeOut?: Date }>({});
     const [reason, setReason] = useState("");
     const [reasonError, setReasonError] = useState("");
@@ -34,37 +36,13 @@ export default function AttendanceActionDialog({
 
     const initialTimeIn = useMemo(() => {
         if (action?.targetAction !== AttendanceActions.OVERRIDE_ATTENDANCE) return undefined;
-        const parsed = new Date(attendanceLog.timeIn?.timestamp);
-        return Number.isNaN(parsed.getTime()) ? undefined : parsed;
-    }, [action?.targetAction, attendanceLog.timeIn?.timestamp]);
+        return getOverrideInitialTime(attendanceLog.timeIn?.timestamp, selectedDate);
+    }, [action?.targetAction, attendanceLog.timeIn?.timestamp, selectedDate]);
 
     const initialTimeOut = useMemo(() => {
-        /*
         if (action?.targetAction !== AttendanceActions.OVERRIDE_ATTENDANCE) return undefined;
-        const parsed = new Date(attendanceLog.timeOut?.timestamp);
-        return Number.isNaN(parsed.getTime()) ? undefined : parsed;
-        */
-        if (action?.targetAction !== AttendanceActions.OVERRIDE_ATTENDANCE) {
-            return undefined;
-        }
-
-        const parsed = new Date(attendanceLog.timeOut?.timestamp);
-
-        if (Number.isNaN(parsed.getTime())) {
-            return undefined;
-        }
-
-        // Temporary fix for corrupted backend dates
-        if (parsed.getFullYear() === 1970) {
-            const today = new Date();
-
-            parsed.setFullYear(today.getFullYear());
-            parsed.setMonth(today.getMonth());
-            parsed.setDate(today.getDate());
-        }
-        return parsed;
-
-    }, [action?.targetAction, attendanceLog.timeOut?.timestamp]);
+        return getOverrideInitialTime(attendanceLog.timeOut?.timestamp, selectedDate);
+    }, [action?.targetAction, attendanceLog.timeOut?.timestamp, selectedDate]);
 
     if (!action) return null;
 
@@ -83,7 +61,15 @@ export default function AttendanceActionDialog({
 
         setReasonError("");
 
-        onConfirm?.(attendanceLog, action, trimmedReason, attendanceTimes);
+        onConfirm?.(
+            attendanceLog, action, trimmedReason,
+            action.targetAction === AttendanceActions.OVERRIDE_ATTENDANCE
+                ? {
+                    timeIn: attendanceTimes.timeIn ?? initialTimeIn,
+                    timeOut: attendanceTimes.timeOut ?? initialTimeOut,
+                }
+                : attendanceTimes
+        );
     }
     
     const Icon = action.icon;
@@ -106,6 +92,7 @@ export default function AttendanceActionDialog({
                     <AddAttendance
                         initialTimeIn={initialTimeIn}
                         initialTimeOut={initialTimeOut}
+                        showDates={action.targetAction === AttendanceActions.OVERRIDE_ATTENDANCE}
                         onTimesChange={setAttendanceTimes}
                     />
                 )}

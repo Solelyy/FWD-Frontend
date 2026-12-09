@@ -19,8 +19,10 @@ import ViewChangesDialog from "./ViewChangesDialog";
 
 type Props = {
     data?: EmployeesAttendanceResponse
+    selectedDate: Date
     isLoading?: boolean;
     isFetching?: boolean;
+    isPlaceholderData?: boolean;
     error?: Error | null
     page: number
     setPage: (page: number)=> void
@@ -28,7 +30,7 @@ type Props = {
     dateLabel?: string
 }
 
-export default function AttendanceTable({data, isLoading, isFetching, error, page, setPage, searchTerm = "", dateLabel} : Props) {
+export default function AttendanceTable({data, selectedDate, isLoading, isFetching, isPlaceholderData, error, page, setPage, searchTerm = "", dateLabel} : Props) {
     const [ attendanceType, setAttendanceType ] = useState<AttendanceType>();
     const [ isViewDialogOpen, setViewDialogOpen ] = useState(false);
     const [selectedLog, setSelectedLog] = useState<EmployeeAttendance | null>(null);
@@ -184,7 +186,7 @@ export default function AttendanceTable({data, isLoading, isFetching, error, pag
 
                                     </TableCell>
                                     <TableCell>
-                                        <Actions attendanceLog={log}/>
+                                        <Actions attendanceLog={log} selectedDate={selectedDate} disabled={isPlaceholderData}/>
                                     </TableCell>
                                 </TableRow>
                             ))             

@@ -22,9 +22,10 @@ export default function AttendanceTableWrapper() {
     const limit = 10;
 
     const [filter, setFilter] = useState<AttendanceStatusFilter>(AttendanceStatusFilter.ALL);
-    const selectedDateLabel = format(new Date(year, month, day), "PP");
+    const selectedDate = new Date(year, month, day);
+    const selectedDateLabel = format(selectedDate, "PP");
 
-    const {data, isLoading, isFetching, error} = useEmployeeAttendance({page, limit, year, month, day, filter});
+    const {data, isLoading, isFetching, isPlaceholderData, error} = useEmployeeAttendance({page, limit, year, month, day, filter});
     const {data: attendanceStats, isLoading: attendanceStats_isLoading} = useAttendanceStats(day, month, year)
 
     // Changing any query criterion invalidates the current page.
@@ -83,9 +84,11 @@ export default function AttendanceTableWrapper() {
                 <FilterButtons filter={filter} onFilterChange={handleFilterChange}/>
                 <AttendanceTable
                     data={data}
+                    selectedDate={selectedDate}
                     error={error}
                     isLoading={isLoading}
                     isFetching={isFetching}
+                    isPlaceholderData={isPlaceholderData}
                     page={page}
                     setPage={setPage}
                     searchTerm={searchTerm}

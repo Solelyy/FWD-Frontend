@@ -12,8 +12,10 @@ import { OvertimeStatus } from "@/app/(protected)/employee/attendance/submit-att
 
 type Props = {
   attendanceLog: EmployeeAttendance
+  selectedDate: Date
+  disabled?: boolean
 }
-export default function Actions({attendanceLog}: Props) {
+export default function Actions({attendanceLog, selectedDate, disabled}: Props) {
   const [open, setOpen] = useState(false);
   const [selectedAction, setSelectedAction] = useState<ActionPropsAttendance | null>(null);
   const actions = getAttendanceActionByStatus(attendanceLog?.status, attendanceLog?.overtimeStatus);
@@ -99,7 +101,7 @@ export default function Actions({attendanceLog}: Props) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-8">
+          <Button variant="ghost" size="icon" className="size-8" disabled={disabled}>
             <MoreHorizontalIcon />
             <span className="sr-only">Open Menu</span>
           </Button>
@@ -137,9 +139,11 @@ export default function Actions({attendanceLog}: Props) {
       </DropdownMenu>
 
       <AttendanceActionDialog
+        key={`${attendanceLog.attendanceId}-${selectedDate.toDateString()}-${selectedAction?.targetAction}-${open}`}
         open={open}
         setOpen={setOpen}
         attendanceLog= {attendanceLog}
+        selectedDate={selectedDate}
         action={selectedAction}
         onConfirm={handleConfirm}
         isPending={isPending}
