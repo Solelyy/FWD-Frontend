@@ -1,9 +1,9 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { TableCell, TableRow } from "@/components/ui/table";
 
-export function AttendanceLogsSkeletonRows() {
-	return [...Array(6)].map((_, index) => (
-		<TableRow key={index}>
+export function AttendanceLogsSkeletonRows({ count = 6 }: { count?: number }) {
+	return Array.from({ length: count }, (_, index) => (
+		<TableRow key={index} aria-hidden="true">
 			<TableCell>
 				<Skeleton className="h-4 w-full max-w-32.5" />
 			</TableCell>
@@ -15,6 +15,12 @@ export function AttendanceLogsSkeletonRows() {
 			</TableCell>
 			<TableCell>
 				<Skeleton className="h-4 w-full max-w-20" />
+			</TableCell>
+			<TableCell>
+				<Skeleton className="h-6 w-28 rounded-full" />
+			</TableCell>
+			<TableCell>
+				<Skeleton className="h-8 w-24" />
 			</TableCell>
 		</TableRow>
 	));

@@ -9,6 +9,8 @@ export const statusStyles: Record<AttendanceStatus, string> = {
     [AttendanceStatus.SUSPENDED]: "border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300"
 }
 
+export const markedAbsentStatusStyle = statusStyles[AttendanceStatus.SUSPENDED];
+
 export const formatStatusText: Record<AttendanceStatus, string> = {
     [AttendanceStatus.COMPLETED]: "Complete Attendance",
     [AttendanceStatus.IN_PROGRESS]: "Clocked In",

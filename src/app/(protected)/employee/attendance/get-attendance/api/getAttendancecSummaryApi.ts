@@ -1,9 +1,9 @@
 import { AttendanceSummaryResponse } from "@/app/(protected)/employee/attendance/submit-attendance/types/attendanceType";
-import { mockAttendanceSummary } from "../mock-data/attendance";
+import { getMockAttendanceSummary } from "../mock-data/attendance";
 
 export async function getAttendanceSummaryApi(month:number, year:number) : Promise<AttendanceSummaryResponse>{
     if (process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true") {
-        return mockAttendanceSummary;
+        return getMockAttendanceSummary(year, month);
     }
 
     const endpoint = `/api/employee/attendance-summary?year=${year}&month=${month+1}`

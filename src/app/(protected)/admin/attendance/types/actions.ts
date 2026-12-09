@@ -2,6 +2,8 @@ import type { LucideIcon } from "lucide-react";
 import { AccountInfo } from "@/features/account-management/types/account";
 import { CalendarCheck2, SquarePen, CalendarX2, ClockCheck, TimerOff } from "lucide-react";
 import { AttendanceStatus, OvertimeStatus } from "@/app/(protected)/employee/attendance/submit-attendance/types/attendanceType";
+import type { EmployeeAttendance } from "./attendance-types";
+import { formatStatusText, markedAbsentStatusStyle, statusStyles } from "./status-format";
 
 export enum AttendanceActions {
     OVERRIDE_ATTENDANCE = "OVERRIDE_ATTENDANCE",
@@ -10,6 +12,8 @@ export enum AttendanceActions {
     ADD_ATTENDANCE = "ADD_ATTENDANCE",
     MARK_ABSENT = "MARK_ABSENT",
 }
+
+export type AttendanceSessionState = "markedAbsent" | "overridden";
 
 export type ActionPropsAttendance = {
     label: string;
@@ -154,4 +158,28 @@ export function getAttendanceActionByStatus(
     return statusActions[combined].map(
         action => attendanceActionConfig[action]
     );
+}
+
+// The API returns isChanged for admin-modified records. Within NO_RECORD,
+// that distinguishes an explicitly marked absence from missing attendance.
+export function getAttendanceRowPresentation(log: EmployeeAttendance, sessionState?: AttendanceSessionState) {
+    const isMarkedAbsent = sessionState === "markedAbsent" ||
+        (log.status === AttendanceStatus.NO_RECORD && log.isChanged === true);
+    // An override also confirms that a record exists. While its query refetches,
+    // don't offer Add Attendance based on a stale NO_RECORD row.
+    if (isMarkedAbsent || (sessionState === "overridden" && log.status === AttendanceStatus.NO_RECORD)) {
+        return {
+            statusLabel: isMarkedAbsent ? "Marked Absent" : formatStatusText[log.status],
+            statusStyle: isMarkedAbsent ? markedAbsentStatusStyle : statusStyles[log.status],
+            isMarkedAbsent,
+            actions: [attendanceActionConfig[AttendanceActions.OVERRIDE_ATTENDANCE]],
+        };
+    }
+
+    return {
+        statusLabel: formatStatusText[log.status],
+        statusStyle: statusStyles[log.status],
+        isMarkedAbsent: false,
+        actions: getAttendanceActionByStatus(log.status, log.overtimeStatus),
+    };
 }

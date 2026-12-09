@@ -9,10 +9,8 @@ export function useAttendanceMutation(month:number, year: number, day:number) {
 
         onSuccess: () => {
             queryClient.invalidateQueries({queryKey: ["attendance"]});
-            queryClient.invalidateQueries({queryKey:["attendance-logs", {year, month}],
-                exact:false
-            });
-            queryClient.invalidateQueries({queryKey:["attendance-summary", {year, month}]});
+            queryClient.invalidateQueries({queryKey:["attendance-logs"]});
+            queryClient.invalidateQueries({queryKey:["attendance-summary"]});
             queryClient.invalidateQueries({queryKey: ["employees-attendance", 
                 {year, month, day}
             ],
