@@ -1,12 +1,12 @@
 import { AttendanceLogsResponse, } from "@/app/(protected)/employee/attendance/submit-attendance/types/attendanceType";
-import { mockAttendanceLogs } from "../mock-data/attendance";
+import { getMockAttendanceLogs } from "../mock-data/attendance";
 
 export async function getAttendanceLogsApi(page: number, limit: number, year:number, month: number): Promise<AttendanceLogsResponse> {
     if (process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true") {
+        const logs = getMockAttendanceLogs(year, month);
         return {
-            ...mockAttendanceLogs,
-            logs: mockAttendanceLogs.logs.slice((page - 1) * limit, page * limit),
-            meta: { ...mockAttendanceLogs.meta, page, limit },
+            logs: logs.slice((page - 1) * limit, page * limit),
+            meta: { page, limit, total: logs.length },
         };
     }
 

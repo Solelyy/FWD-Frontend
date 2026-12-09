@@ -25,13 +25,6 @@ export const mockAttendanceStatus: AttendanceStatusResponse = {
   },
 };
 
-export const mockAttendanceSummary: AttendanceSummaryResponse = {
-  totalLogs: 20,
-  totalWorkedHours: 160,
-  presentDays: 20,
-  accumulatedOvertime: 8,
-};
-
 export const mockAttendanceLogs: AttendanceLogsResponse = {
   logs: [
     {
@@ -43,10 +36,46 @@ export const mockAttendanceLogs: AttendanceLogsResponse = {
       status: AttendanceStatus.COMPLETED,
       totalHours: 8,
     },
+    {
+      id: "ATT-1002",
+      employeeId: "EMP-1001",
+      date: "2026-04-19",
+      timeIn: { timestamp: "2026-04-19T08:30:00.000Z" },
+      timeOut: { timestamp: "2026-04-19T17:30:00.000Z" },
+      status: AttendanceStatus.COMPLETED,
+      overtimeStatus: "NONE",
+      totalHours: 8,
+      isChanged: true,
+      changes: {
+        adminFirstname: "Jessa",
+        adminLastname: "Gozun",
+        timestamp: "2026-04-20T09:00:00.000Z",
+        reason: "Corrected recorded time.",
+      },
+    },
   ],
   meta: {
     page: 1,
     limit: 10,
-    total: 1,
+    total: 2,
   },
 };
+
+export function getMockAttendanceLogs(year: number, month: number) {
+  return mockAttendanceLogs.logs.filter((log) => {
+    const date = new Date(log.date);
+    return date.getFullYear() === year && date.getMonth() === month;
+  });
+}
+
+export function getMockAttendanceSummary(year: number, month: number): AttendanceSummaryResponse {
+  const logs = getMockAttendanceLogs(year, month);
+
+  return {
+    totalLogs: logs.length,
+    totalWorkedHours: logs.reduce((hours, log) => hours + (log.totalHours ?? 0), 0),
+    presentDays: logs.filter((log) => log.status === AttendanceStatus.COMPLETED).length,
+    // The mock records have no overtime-hour field to accumulate.
+    accumulatedOvertime: 0,
+  };
+}

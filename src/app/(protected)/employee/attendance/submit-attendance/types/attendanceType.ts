@@ -44,17 +44,21 @@ export type AttendanceStatusResponse = {
 
 //for attendance logs
 export type AttendanceLog = {
-  id: string;
+  id: string | number;
   employeeId: AccountInfo["employeeId"]
   date: string;
-  timeIn: {
-    timestamp: string | null; 
-  };
-  timeOut: {
-    timestamp: string | null;
-  };
+  timeIn?: { timestamp?: string | null } | null;
+  timeOut?: { timestamp?: string | null } | null;
   status: AttendanceStatus
-  totalHours: number | null; 
+  overtimeStatus?: OvertimeStatus | "NONE" | null;
+  totalHours: number | null;
+  isChanged?: boolean;
+  changes?: {
+    adminFirstname?: string | null;
+    adminLastname?: string | null;
+    timestamp?: string | null;
+    reason?: string | null;
+  } | null;
 };
 
 export type AttendanceLogsResponse = {
