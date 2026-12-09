@@ -1,20 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Card } from "@/components/ui/card";
 import { useUser } from "@/components/providers/UserContext";
 import { buildGenerateReportPayload } from "../api/report-payload";
-import { exportReportApi } from "../api/generateReportApi";
 import { useReportPreview } from "../hooks/useReportPreview";
 import { useReportsSummary } from "../hooks/useReportsSummary";
 import { getReportAvailabilityMessage } from "../utils/report-availability";
-import type {
-  FileType,
-  GenerateReportPayload,
-  ModuleKey,
-} from "../types/report-builder";
+import type { GenerateReportPayload, ModuleKey } from "../types/report-builder";
 import PeriodFilterPanel from "./PeriodFilterPanel";
 import ReportPreviewTable from "./ReportPreviewTable";
 import ReportSummaryPanel from "./ReportSummaryPanel";
@@ -44,6 +39,8 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
   const [reimbursementWeek, setReimbursementWeek] = useState("1");
   const [previewPayload, setPreviewPayload] =
     useState<GenerateReportPayload | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const exportInProgress = useRef(false);
 
   const summaryQuery = useReportsSummary(summaryMonth + 1, summaryYear);
   const previewMutation = useReportPreview();
@@ -85,7 +82,7 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
     JSON.stringify(previewPayload) === JSON.stringify(payload);
   const previewData = previewMutation.data;
   const hasRecords = (previewData?.rows.length ?? 0) > 0;
-  const canExport = isPreviewCurrent && hasRecords;
+  const canExport = isPreviewCurrent && hasRecords && !previewMutation.isPending;
 
   const validateAvailability = () => {
     const message = getReportAvailabilityMessage({
@@ -122,8 +119,9 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
     }
   };
 
-  const handleExport = async (fileType: FileType) => {
-    if (!isPreviewCurrent) {
+  const handleExport = async () => {
+    if (exportInProgress.current) return;
+    if (!isPreviewCurrent || !previewData || !previewPayload || previewMutation.isPending) {
       toast.warning("Generate the report preview before exporting.");
       return;
     }
@@ -133,13 +131,19 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
       return;
     }
 
+    exportInProgress.current = true;
+    setIsExporting(true);
     try {
-      await exportReportApi(payload, fileType);
-      toast.success(`Report exported as ${fileType.toUpperCase()}.`);
+      const { exportReportPdf } = await import("../utils/export-report-pdf");
+      await exportReportPdf({ preview: previewData, payload: previewPayload, employeeId });
+      toast.success("Report exported as PDF.");
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Unable to export report.",
       );
+    } finally {
+      exportInProgress.current = false;
+      setIsExporting(false);
     }
   };
 
@@ -196,6 +200,7 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
             attendanceCutoff={attendanceCutoff}
             selectedWeekLabel={selectedWeekLabel}
             isGenerating={previewMutation.isPending}
+            isExporting={isExporting}
             hasPreview={isPreviewCurrent}
             canExport={canExport}
             onGenerate={handleGenerate}
