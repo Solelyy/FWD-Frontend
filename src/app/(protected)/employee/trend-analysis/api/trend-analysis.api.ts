@@ -13,7 +13,7 @@ export async function getEmployeeTrendAnalysis(
     startMonth: request.startMonth,
     endMonth: request.endMonth,
   });
-  const response = await fetch(`/api/trend-analysis?${query}`, {
+  const response = await fetch(`/api/employee/trend-analysis?${query}`, {
     credentials: "include",
   });
 
