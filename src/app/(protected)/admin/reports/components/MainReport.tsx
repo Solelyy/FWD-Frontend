@@ -1,7 +1,8 @@
 "use client"
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
+import { toast } from "sonner";
 import ReportsAttendanceTable from "./AttendanceTable";
 import ReportsCashAdvanceTable from "./CashAdvanceTable";
 import FilterButtons, { type ReportFilter } from "./FilterButtons";
@@ -9,11 +10,12 @@ import ReportsLeaveTable from "./LeaveTable";
 import ReportsReimbursementTable from "./ReimbursementTable";
 import ReportsTableWrapper from "./ReportsTableWrapper";
 import { Button } from "@/components/ui/button";
-import { FileUp } from "lucide-react";
+import { Download } from "lucide-react";
 import { useAttendanceReports } from "../hooks/useAttendanceReports";
 import { useLeaveReports } from "../hooks/useLeaveReports";
 import { useCashAdvanceReports } from "../hooks/useCashAdvanceReports";
 import { useReimbursementReports } from "../hooks/useReimbursementReports";
+import { getReportExportData } from "../api/getReportExportData";
 
 export default function MainReport() {
     const [activeFilter, setActiveFilter] = useState<ReportFilter>("attendance");
@@ -37,6 +39,8 @@ export default function MainReport() {
     });
     const limit = 10;
     const [searchTerm, setSearchTerm] = useState("");
+    const [isExporting, setIsExporting] = useState(false);
+    const exportInProgress = useRef(false);
 
     const setPage = (report: ReportFilter, page: number) => {
         setPages((currentPages) => ({ ...currentPages, [report]: page }));
@@ -217,6 +221,10 @@ export default function MainReport() {
             ? fetchingCashAdvance
             : fetchingReimbursement;
 
+    const activeError = isAttendance ? errorAttendance
+        : isLeave ? errorLeave
+        : isCashAdvance ? errorCashAdvance : errorReimbursement;
+
             const selectedYear = isAttendance
             ? attendanceYear
             : isLeave
@@ -286,6 +294,36 @@ export default function MainReport() {
             activeFilter === "cash-advance" ||
             activeFilter === "reimbursement";
 
+    const handleExport = async () => {
+        if (exportInProgress.current || activeLoading || activeFetching || activeError) return;
+        exportInProgress.current = true;
+        setIsExporting(true);
+        try {
+            const input = await getReportExportData({
+                report: activeFilter,
+                year: selectedYear,
+                month: selectedMonth,
+                cutoff,
+                week: isCashAdvance ? cashAdvanceWeek : reimbursementWeek,
+                searchTerm,
+                page: pages[activeFilter],
+                limit,
+            });
+            if (input.preview.rows.length === 0) {
+                toast.warning("No records to export for the selected filters.");
+                return;
+            }
+            const { exportAdminReportPdf } = await import("@/features/reports/utils/export-report-pdf");
+            await exportAdminReportPdf(input);
+            toast.success("Report exported as PDF.");
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Unable to export report.");
+        } finally {
+            exportInProgress.current = false;
+            setIsExporting(false);
+        }
+    };
+
     return (
         <div className="flex flex-col gap-6">
             <FilterButtons activeFilter={activeFilter} onFilterChange={handleFilterChange} />
@@ -322,12 +360,24 @@ export default function MainReport() {
                 }}
             />
             
-            <div className="flex justify-end">
-               <Button>
-                    <FileUp />
-                    Export Report
+            <div className="flex flex-col items-end gap-2">
+               {searchTerm.trim() && (
+                   <p className="text-xs text-muted-foreground">
+                       Search matches the current page; the PDF includes matching rows from this page only.
+                   </p>
+               )}
+               <Button
+                   variant="outline"
+                   onClick={handleExport}
+                   disabled={isExporting || activeLoading || activeFetching || !!activeError}
+               >
+                    <Download aria-hidden="true" />
+                    {isExporting ? "Preparing PDF..." : "Export PDF"}
                 </Button> 
             </div>
+            <span className="sr-only" role="status" aria-live="polite">
+                {isExporting ? "Preparing PDF download" : ""}
+            </span>
         </div>
     );
 }
