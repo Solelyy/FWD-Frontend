@@ -30,8 +30,6 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
 
   const [selectedYear, setSelectedYear] = useState(today.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState(today.getMonth());
-  const [summaryYear, setSummaryYear] = useState(selectedYear);
-  const [summaryMonth, setSummaryMonth] = useState(selectedMonth);
   const [selectedModule, setSelectedModule] = useState<ModuleKey>("ATTENDANCE");
 
   const [attendanceCutoff, setAttendanceCutoff] = useState("15");
@@ -42,7 +40,7 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
   const [isExporting, setIsExporting] = useState(false);
   const exportInProgress = useRef(false);
 
-  const summaryQuery = useReportsSummary(summaryMonth + 1, summaryYear);
+  const summaryQuery = useReportsSummary(selectedMonth + 1, selectedYear);
   const previewMutation = useReportPreview();
 
   const selectedMonthLabel = useMemo(
@@ -153,10 +151,8 @@ function ReportsContent({ employeeId }: { employeeId: string }) {
         data={summaryQuery.data}
         isLoading={summaryQuery.isFetching}
         hasError={summaryQuery.isError}
-        summaryYear={summaryYear}
-        summaryMonth={summaryMonth}
-        onSummaryYearChange={setSummaryYear}
-        onSummaryMonthChange={setSummaryMonth}
+        selectedYear={selectedYear}
+        selectedMonth={selectedMonth}
       />
 
       {/* My Reports */}

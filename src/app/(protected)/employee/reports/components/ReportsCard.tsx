@@ -1,34 +1,29 @@
 import { ReportsSummary } from "../types/reports";
 import CardContainerRequests from "@/components/shared/CardContainerRequests";
 import { CardLayoutV2 } from "@/components/shared/CardLayoutV2";
-import { MonthYearPicker } from "@/components/shared/MonthYearPicker";
 import { CalendarCheck, Calendar1, PhilippinePeso, Wallet } from "lucide-react";
 
 type LeaveCardsProps = {
   data?: ReportsSummary;
   isLoading?: boolean;
   hasError?: boolean;
-  summaryYear: number;
-  summaryMonth: number;
-  onSummaryYearChange: (year: number) => void;
-  onSummaryMonthChange: (month: number) => void;
+  selectedYear: number;
+  selectedMonth: number;
 };
 
 export default function ReportsCards({
   data,
   isLoading,
   hasError = false,
-  summaryYear,
-  summaryMonth,
-  onSummaryYearChange,
-  onSummaryMonthChange,
+  selectedYear,
+  selectedMonth,
 }: LeaveCardsProps) {
   const normalizedAttendanceRate = (() => {
     const rate = data?.attendanceRate ?? 0;
     return rate <= 1 ? rate * 100 : rate;
   })();
 
-  const summaryPeriodLabel = new Date(summaryYear, summaryMonth, 1).toLocaleDateString(
+  const summaryPeriodLabel = new Date(selectedYear, selectedMonth, 1).toLocaleDateString(
     "en-US",
     { month: "long", year: "numeric" },
   );
@@ -67,22 +62,14 @@ export default function ReportsCards({
     <CardContainerRequests
       header={
         <div className="mb-4 space-y-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-1">
-              <h2 className="text-base font-semibold md:text-lg">Reports Summary</h2>
-              <p className="text-sm text-muted-foreground">
-                Your monthly employment activity and benefits overview.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Summary for {summaryPeriodLabel}.
-              </p>
-            </div>
-            <MonthYearPicker
-              year={summaryYear}
-              month={summaryMonth}
-              onYearChange={onSummaryYearChange}
-              onMonthChange={onSummaryMonthChange}
-            />
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold md:text-lg">Reports Summary</h2>
+            <p className="text-sm text-muted-foreground">
+              Your monthly employment activity and benefits overview.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Summary for {summaryPeriodLabel}.
+            </p>
           </div>
 
           {hasError && (

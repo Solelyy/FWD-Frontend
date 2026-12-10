@@ -1,7 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar } from "lucide-react";
+import { Calendar, CalendarDays, ClockAlert, ShieldAlert } from "lucide-react";
 import { formatTime, getTodayFormatted } from "@/lib/util/date-format";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -70,6 +70,33 @@ export default function TimeinOut() {
     ? "Marked Absent by Admin"
     : "Updated by Admin";
 
+    const isAwayFromAttendance =
+        attendance?.status === AttendanceStatus.ON_LEAVE ||
+        attendance?.status === AttendanceStatus.SUSPENDED;
+
+    const timeInMessage = attendance?.status === AttendanceStatus.ON_LEAVE
+        ? {
+            title: "You're on leave today",
+            description: "Your attendance is not required today.",
+            icon: CalendarDays,
+            iconClassName: "text-sky-700 dark:text-sky-300",
+        }
+        : attendance?.status === AttendanceStatus.SUSPENDED
+        ? {
+            title: "Attendance unavailable",
+            description: "Your attendance is currently restricted. Please contact your administrator for assistance.",
+            icon: ShieldAlert,
+            iconClassName: "text-red-700 dark:text-red-300",
+        }
+        : attendance?.status === AttendanceStatus.NO_RECORD && attendance.canTimeIn === false
+        ? {
+            title: "Time-in unavailable",
+            description: "You can no longer time in after 12:00 PM. Please contact your administrator for assistance.",
+            icon: ClockAlert,
+            iconClassName: "text-amber-700 dark:text-amber-300",
+        }
+        : null;
+
     return (
         <>
         <div className="flex flex-col flex-1">
@@ -122,22 +149,28 @@ export default function TimeinOut() {
                             </Button>
                         </div>
                         
-                        <p className="flex flex-wrap items-center gap-2 text-md font-normal lg:text-lg">
-                            {attendance?.timeIn ? (
-                                <>
-                                    <span>{formatTime(attendance.timeIn)}</span>
-                                    {attendance.isChanged ? (
-                                        <span>({attendanceText})</span>
-                                    ) : (
-                                        <span className={`${indicatorClassName} ${attendance.isLate ? attendanceIndicatorStyles.late : attendanceIndicatorStyles.onTime}`}>
-                                            {attendance.isLate ? "Late" : "On Time"}
-                                        </span>
-                                    )}
-                                </>
-                            ) : (
-                                "No time in yet"
-                            )}
-                        </p>
+                        {attendance?.timeIn ? (
+                            <p className="flex flex-wrap items-center gap-2 text-md font-normal lg:text-lg">
+                                <span>{formatTime(attendance.timeIn)}</span>
+                                {attendance.isChanged ? (
+                                    <span>({attendanceText})</span>
+                                ) : (
+                                    <span className={`${indicatorClassName} ${attendance.isLate ? attendanceIndicatorStyles.late : attendanceIndicatorStyles.onTime}`}>
+                                        {attendance.isLate ? "Late" : "On Time"}
+                                    </span>
+                                )}
+                            </p>
+                        ) : timeInMessage ? (
+                            <div className="flex items-start gap-2.5 pt-1">
+                                <timeInMessage.icon aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${timeInMessage.iconClassName}`} />
+                                <div className="min-w-0">
+                                    <p className="text-sm font-medium">{timeInMessage.title}</p>
+                                    <p className="mt-0.5 text-sm text-muted-foreground">{timeInMessage.description}</p>
+                                </div>
+                            </div>
+                        ) : (
+                            <p className="text-md font-normal lg:text-lg">No time in yet</p>
+                        )}
                     </div>
 
                     <div className="rounded-xl border p-3 lg:p-4">
@@ -168,7 +201,7 @@ export default function TimeinOut() {
                                     )}
                                 </>
                             ) : (
-                                "No time out yet"
+                                isAwayFromAttendance ? "—" : "No time out yet"
                             )}
                         </p>
                     </div>   
