@@ -10,6 +10,7 @@ export const statusStyles: Record<AttendanceStatus, string> = {
 }
 
 export const markedAbsentStatusStyle = statusStyles[AttendanceStatus.SUSPENDED];
+export const overriddenStatusStyle = statusStyles[AttendanceStatus.ON_LEAVE];
 
 export const formatStatusText: Record<AttendanceStatus, string> = {
     [AttendanceStatus.COMPLETED]: "Complete Attendance",

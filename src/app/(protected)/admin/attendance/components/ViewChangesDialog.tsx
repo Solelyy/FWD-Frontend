@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { formatDateTime } from "@/lib/util/date-format";
 import { fullName } from "@/lib/util/name-format";
 import { CheckCircle2, XCircle, User, Clock, FileText, ArrowRight } from "lucide-react";
-import { markedAbsentStatusStyle, statusStyles } from "../types/status-format";
+import { markedAbsentStatusStyle, overriddenStatusStyle } from "../types/status-format";
 
 type Props = {
     open: boolean;
@@ -41,7 +41,7 @@ export default function ViewChangesDialog({open, setOpen, reason, adminFirstName
                         <div className="flex flex-col gap-3 rounded-lg bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-center gap-3">
                                 {isOverridden ? (
-                                    <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                                    <CheckCircle2 className="h-5 w-5 text-sky-700 dark:text-sky-300" />
                                 ) : (
                                     <XCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
                                 )}
@@ -52,7 +52,7 @@ export default function ViewChangesDialog({open, setOpen, reason, adminFirstName
                             </div>
                             <span className={`inline-flex w-fit rounded-full border px-2.5 py-1 text-xs font-medium ${
                                 isOverridden
-                                    ? statusStyles[AttendanceStatus.COMPLETED]
+                                    ? overriddenStatusStyle
                                     : markedAbsentStatusStyle
                             }`}>
                                 {status === AttendanceStatus.COMPLETED ? "Overridden" : "Marked Absent"}

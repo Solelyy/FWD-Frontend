@@ -10,12 +10,14 @@ import { AttendanceStatus, AttendanceType, OvertimeStatus } from "@/app/(protect
 import { useAttendance } from "@/app/(protected)/employee/attendance/get-attendance/hooks/useAttendance";
 import { ViewDialog } from "./ViewDialog";
 import { isOvertimeApi } from "@/app/(protected)/employee/attendance/submit-attendance/api/isOvertimeApi";
+import { formatOvertimeText, markedAbsentStatusStyle, overriddenStatusStyle, overtimeStatusStyle, statusStyles } from "@/app/(protected)/admin/attendance/types/status-format";
 import { toast } from "sonner";
 
 const attendanceIndicatorStyles = {
-    onTime: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300",
+    onTime: statusStyles[AttendanceStatus.COMPLETED],
     late: "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900/50 dark:bg-orange-950/30 dark:text-orange-300",
     undertime: "border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300",
+    overridden: overriddenStatusStyle,
 };
 
 const indicatorClassName = "inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium";
@@ -58,17 +60,19 @@ export default function TimeinOut() {
         setAttendanceType(AttendanceType.TIME_OUT);
     }
 
-    const overtimeFormattedText: Record<OvertimeStatus, string> ={
-        [OvertimeStatus.APPROVED]: "Overtime Approved",
-        [OvertimeStatus.PENDING]: "Overtime Pending",
-        [OvertimeStatus.REJECTED]: "Overtime Rejected"
-    }
-
-    const attendanceText = attendance?.status === AttendanceStatus.COMPLETED 
-    ? "Overridden by Admin" 
-    : AttendanceStatus.NO_RECORD 
-    ? "Marked Absent by Admin"
-    : "Updated by Admin";
+    const isMarkedAbsent = attendance?.status === AttendanceStatus.NO_RECORD && attendance.isChanged === true;
+    const adminBadgeText = isMarkedAbsent ? "Marked Absent" : "Overridden Attendance";
+    const adminBadgeStyle = isMarkedAbsent ? markedAbsentStatusStyle : attendanceIndicatorStyles.overridden;
+    const overtimeStatus = attendance?.overtimeStatus;
+    const hasOvertime = overtimeStatus === OvertimeStatus.APPROVED ||
+        overtimeStatus === OvertimeStatus.PENDING ||
+        overtimeStatus === OvertimeStatus.REJECTED;
+    const timeOutBadgeText = overtimeStatus === OvertimeStatus.APPROVED
+        ? "Overtime"
+        : hasOvertime ? formatOvertimeText[overtimeStatus] : "Clocked Out";
+    const timeOutBadgeStyle = hasOvertime
+        ? overtimeStatusStyle[overtimeStatus]
+        : statusStyles[AttendanceStatus.COMPLETED];
 
     const isAwayFromAttendance =
         attendance?.status === AttendanceStatus.ON_LEAVE ||
@@ -153,13 +157,15 @@ export default function TimeinOut() {
                             <p className="flex flex-wrap items-center gap-2 text-md font-normal lg:text-lg">
                                 <span>{formatTime(attendance.timeIn)}</span>
                                 {attendance.isChanged ? (
-                                    <span>({attendanceText})</span>
+                                    <span className={`${indicatorClassName} ${adminBadgeStyle}`}>{adminBadgeText}</span>
                                 ) : (
                                     <span className={`${indicatorClassName} ${attendance.isLate ? attendanceIndicatorStyles.late : attendanceIndicatorStyles.onTime}`}>
                                         {attendance.isLate ? "Late" : "On Time"}
                                     </span>
                                 )}
                             </p>
+                        ) : isMarkedAbsent ? (
+                            <span className={`${indicatorClassName} ${adminBadgeStyle}`}>{adminBadgeText}</span>
                         ) : timeInMessage ? (
                             <div className="flex items-start gap-2.5 pt-1">
                                 <timeInMessage.icon aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${timeInMessage.iconClassName}`} />
@@ -187,21 +193,17 @@ export default function TimeinOut() {
                                 <>
                                     <span>{formatTime(attendance.timeOut)}</span>
                                     {attendance.isChanged ? (
-                                        <span>({attendanceText})</span>
+                                        <span className={`${indicatorClassName} ${adminBadgeStyle}`}>{adminBadgeText}</span>
                                     ) : attendance.isUndertime ? (
                                         <span className={`${indicatorClassName} ${attendanceIndicatorStyles.undertime}`}>
                                             Undertime
                                         </span>
-                                    ) : attendance.overtimeStatus ? (
-                                        <span>({overtimeFormattedText[attendance.overtimeStatus]})</span>
                                     ) : (
-                                        <span className={`${indicatorClassName} ${attendanceIndicatorStyles.onTime}`}>
-                                            On Time
-                                        </span>
+                                        <span className={`${indicatorClassName} ${timeOutBadgeStyle}`}>{timeOutBadgeText}</span>
                                     )}
                                 </>
                             ) : (
-                                isAwayFromAttendance ? "—" : "No time out yet"
+                                isAwayFromAttendance || isMarkedAbsent ? "—" : "No time out yet"
                             )}
                         </p>
                     </div>   
