@@ -135,7 +135,7 @@ export default function CoWorkers() {
 
                       <TableCell>
                         <span
-                          className={`inline-flex rounded-md border px-2.5 py-1 text-xs font-medium ${statusStyles[log.status]}`}
+                          className={`inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium ${statusStyles[log.status]}`}
                         >
                           {formatStatusText[log.status]}
                         </span>
